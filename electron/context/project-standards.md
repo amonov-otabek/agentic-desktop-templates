@@ -5,8 +5,8 @@ Electron + React desktop project. Treat as locked.
 
 ## Engineering mindset
 
-1. **Think first** — read the task block and relevant context before writing code.
-2. **Scope is sacred** — build what the task says; nothing more, nothing less.
+1. **Think first** — read the feature file and relevant context before writing code.
+2. **Scope is sacred** — build what the capability says; nothing more, nothing less.
 3. **Every change is verifiable** — if it can't be tested or observed, it isn't done.
 4. **Clean over clever** — boring, readable code wins.
 5. **One thing at a time** — never mix refactoring with feature work.
@@ -95,15 +95,15 @@ Electron + React desktop project. Treat as locked.
   mirrors its source file — see `context/architecture.md` → **Test structure**. Never beside a
   source file, never inside a module/feature folder. `setup` keeps the suite
   self-contained: tests run on a clean checkout with no developer `.env`.
-- No test runner is wired yet. When a task needs tests, add Vitest +
-  React Testing Library for the renderer; note the new dependency in QA notes.
+- No test runner is wired yet. When a capability needs tests, add Vitest +
+  React Testing Library for the renderer; note the new dependency in the build report.
 - New behavior ships with a happy-path test plus at least one edge/error case once a
   runner exists; pre-existing tests stay green.
 
 ## Comments, TODOs, dependencies
 
-- Comments explain *why*, where the code can't. No TODO/FIXME/HACK without a linked task.
-- Prefer existing dependencies; a new one requires developer approval (note it in QA notes).
+- Comments explain *why*, where the code can't. No TODO/FIXME/HACK without a linked bug or feature.
+- Prefer existing dependencies; a new one requires developer approval (note it in the build report).
 - Before using any third-party library, load its installed skill if present or verify
   against the installed version's docs — APIs drift, training data goes stale.
 - pnpm is the package manager (see `context/architecture.md`); do not introduce a second lockfile.

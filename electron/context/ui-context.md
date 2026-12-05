@@ -2,7 +2,7 @@
 
 Machine-readable design system: tokens, theme, and the living component registry.
 `context/ui-rules.md` says how to use these values; this file IS the values. Lock this
-before the first UI task is built — retrofitting a design system is how features get
+before the first UI build is built — retrofitting a design system is how features get
 rebuilt (lesson learned from previous projects).
 
 ## Theme
@@ -21,7 +21,7 @@ rebuilt (lesson learned from previous projects).
 
 Single source of truth. Defined once in `src/renderer/src/styles/globals.css` via
 Tailwind v4 `@theme`, referenced everywhere by name — components never restate values.
-Today `globals.css` only holds `@import "tailwindcss"`; the first UI task adds this
+Today `globals.css` only holds `@import "tailwindcss"`; the first UI build adds this
 `@theme` block (and the dark overrides) before using any of it.
 
 ```css
@@ -122,7 +122,7 @@ Scale (px): **4 / 8 / 12 / 16 / 24 / 32 / 48 / 64** (Tailwind `1 / 2 / 3 / 4 / 6
 ## Component registry (living document)
 
 Updated by the build after every new component; checked by the build before every new
-component; audited by QA and /review. One entry per component:
+component; audited by the build and /review. One entry per component:
 
 ```markdown
 ### ComponentName
@@ -133,15 +133,15 @@ component; audited by QA and /review. One entry per component:
 - Used by: pages/features using it
 ```
 
-_(empty — first entry added by the first UI task. `AppShell` and `HomePage` are the
+_(empty — first entry added by the first UI build. `AppShell` and `HomePage` are the
 current placeholder shell, not yet tokenized design-system components — the first UI
-task tokenizes them.)_
+build tokenizes them.)_
 
 ## Invariants
 
 1. No visual value outside this file (no hardcoded hex/px/magic spacing in components).
 2. New tokens are added here first, then used — never inline-then-backfill.
-3. The registry never goes stale: building a component and not registering it is a
-   QA rejection.
+3. The registry never goes stale: building a component and not registering it fails the
+   gates .
 4. Conditional classes go through `cn()` (`shared/libs/utils.ts`); icons come from
    `lucide-react` — no other icon set without a token-registry entry.

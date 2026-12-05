@@ -41,7 +41,7 @@ intercepted backend responses), and automated a11y assertions — all wired to p
 - [ ] Playwright-for-Electron launches the built app and covers: launch + mount, route-guard
       redirect, sign-in → dashboard + sign-out, locale/theme persistence — backend mocked.
 - [ ] Axe runs on at least the launched main window (no serious/critical violations).
-- [ ] Coverage is wired via `test:coverage` (threshold target ≥80%; note in QA whether it is
+- [ ] Coverage is wired via `test:coverage` (threshold target ≥80%; note in the build report whether it is
       enforced or measured only).
 - [ ] Tokens-only styling, a11y, secure IPC (contextIsolation on / nodeIntegration off), lint,
       typecheck, build, and tests pass.
