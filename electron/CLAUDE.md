@@ -23,13 +23,16 @@ work, `context/api-context.md` for the endpoints this app consumes;
 | _"build FEAT-NN"_ | builds the unticked capabilities, ticks each one when its gates pass |
 | `/review NN` | checks every capability of FEAT-NN (ticks `[x]` only what really works) and writes each bug into `context/bugs.md` |
 | `/solve BUG-NN-x` · `NN` · `all` | fixes open bugs one by one, asks the developer on decisions, marks them `solved` |
+| `/design-check NN` | audits a UI feature's changed screens for the generic AI look; also runs automatically, once, at the end of a UI build |
 
-The skills live in `.claude/skills/` (copied from `agentic-features`): `review` and `solve`.
+The skills live in `.claude/skills/` (copied from `agentic-features`): `review`, `solve` and `design-check` (UI).
 
 ## Hard rules
 
 - Fill `context/project-overview.md` and `context/architecture.md` before the first build.
   Agents never guess the stack.
+- UI: fill `context/design.md` → §1 Design direction before the first UI build.
+  Agents never invent the look.
 - No stage auto-advances into the next. Each is started by the developer and ends with a report.
 - After every change: update the capability checkbox, the feature `Status`, the bug
   `Status`, and `context/progress-tracker.md`. The next session resumes from files, not chat.
