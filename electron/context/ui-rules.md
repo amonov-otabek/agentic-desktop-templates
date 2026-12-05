@@ -2,7 +2,7 @@
 
 Human-readable constraints for everything user-facing. The machine-readable design
 system (tokens, theme values, component registry) lives in `context/ui-context.md` — this
-file says how to use it. Builders read both before any UI task; QA enforces both.
+file says how to use it. Agents read both before any UI work; QA enforces both.
 
 ## The golden rules
 
@@ -19,7 +19,7 @@ file says how to use it. Builders read both before any UI task; QA enforces both
 
 ## File naming (HARD)
 
-Applies to every file a Builder creates or renames. Folders stay lowercase/kebab-case;
+Applies to every file an agent creates or renames. Folders stay lowercase/kebab-case;
 the file name follows what the file exports.
 
 | What | Convention | Examples |

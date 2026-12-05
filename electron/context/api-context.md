@@ -73,7 +73,7 @@ copy/branching keys off `error.code`, not the message text (messages are i18n).
 
 ## Consumed-endpoint registry (living document)
 
-Updated by Builders with every backend endpoint the app calls; checked before adding
+Updated by the build with every backend endpoint the app calls; checked before adding
 a new call (reuse the existing client method > duplicate); audited by /review. One
 row per backend `/api/v1` endpoint this app consumes.
 

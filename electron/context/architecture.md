@@ -1,7 +1,7 @@
 # Architecture Context
 
 HARD CONTRACT: file placement, stack choices, and boundary rules here are
-non-negotiable for Builders — QA rejects violations. Derived from the
+non-negotiable for agents — QA rejects violations. Derived from the
 `desktop/electron` template; keep it locked.
 
 ## Stack
@@ -45,7 +45,7 @@ Package manager: **pnpm** is canonical (`pnpm-lock.yaml`, `pnpm.onlyBuiltDepende
 | Package Windows | `pnpm build:win` |
 | Package Linux | `pnpm build:linux` |
 
-QA and Builders run exactly these — keep them accurate. `pnpm typecheck && pnpm lint
+Build, `/review`, `/solve` and QA run exactly these — keep them accurate. `pnpm typecheck && pnpm lint
 && pnpm build` is the native verification gate.
 
 ## Folder structure
@@ -100,7 +100,7 @@ types/         ← TS interfaces for this feature's models / DTOs
 validators/    ← input/output schemas (form + API response shapes)
 ```
 
-Every file a Builder creates must fit this tree; test files follow
+Every file an agent creates must fit this tree; test files follow
 **Test structure** below. New top-level folders require
 developer approval first. (Today these folders hold only `.gitkeep` — the scaffold.)
 

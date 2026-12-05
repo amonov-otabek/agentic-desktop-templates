@@ -1,8 +1,9 @@
 # Feature 01 — Desktop Shell & Scaffold
 
 - Feature ID: FEAT-01
-- Status: draft
+- Status: todo
 - Depends on: none
+- App: `electron`
 
 > Source of truth for the **desktop foundation** of this Electron app. It stands up the
 > runnable shell — main process, preload contextBridge, electron-vite build, renderer
@@ -28,7 +29,55 @@ boots through a HashRouter with auth/dashboard layout shells, themes light/dark 
 the refresh token via OS-backed secure storage over a typed IPC bridge, localizes through
 i18next, and packages to `.dmg` / NSIS / AppImage via electron-builder.
 
-## Scope
+## Capabilities
+
+`[x]` = available in this app (checked by `/review`). `[ ]` = not available yet.
+
+- [ ] `pnpm install` succeeds; only one lockfile (`pnpm-lock.yaml`) present.
+- [ ] `@/*` alias resolves identically in `electron.vite.config.ts` and `tsconfig.web.json`;
+      main/preload stay in the node project (relative imports, `types: ["node"]`).
+- [ ] `shared/libs/api.ts` prepends `VITE_API_URL`, attaches the in-memory bearer token,
+      unwraps `{ success, data, meta? }`, throws typed `ApiError` on failure, resolves `204` to
+      `undefined`, refreshes once on `401` then retries, and clears auth on refresh failure.
+- [ ] The preload `api` surface is a typed, explicit object (`api.token.get/set/clear`) typed
+      precisely in `index.d.ts` (no `api: unknown`); the renderer never calls `ipcRenderer`
+      directly and never imports `electron`/`node:*`.
+- [ ] The refresh token is stored via main-process `safeStorage` over allowlisted, payload-
+      validated IPC channels; the access token lives only in renderer memory; no refresh token
+      in web storage; no secrets bundled in the renderer (only `VITE_API_URL`).
+- [ ] i18next loads `en/ru/uz`, the locale switch persists, and every visible string resolves
+      through `t(...)`.
+- [ ] Light/dark theme toggles via the `dark` class (light default); all visual values come
+      from `globals.css` `@theme` tokens (no hardcoded hex/px); `AppShell`/`HomePage` are
+      tokenized (no raw `neutral-*`).
+- [ ] `createHashRouter` mounts the existing `/` plus the auth and dashboard layout groups
+      with the routes in Scope; dashboard routes carry `handle.titleKey`.
+- [ ] Dashboard routes redirect unauthenticated users to `/sign-in`; authenticated users are
+      kept out of the auth group.
+- [ ] Providers compose i18n → theme → query → toaster once and mount in `main.tsx`.
+- [ ] `pnpm build` builds main/preload/renderer to `out/`; `pnpm build:mac|win|linux` produce
+      `.dmg` / NSIS / AppImage via electron-builder.
+- [ ] Tokens-only styling, a11y, secure IPC (contextIsolation on / nodeIntegration off), lint,
+      typecheck, build, and tests pass.
+
+## Contract
+
+### Consumed API
+
+- None directly. This feature defines the **client** of the backend envelope contract
+  (`/api/v1`, `{ success, data, meta? }`) consumed by every later feature, and the secure
+  token-storage IPC bridge it relies on. It makes no real endpoint calls itself.
+
+### UI / components used
+
+- Layout shells (`src/renderer/src/layout/*`), `shared/components/provider/Providers.tsx`,
+  `shared/components/ui/*` (tokens-only primitives), `shared/components/widgets/*`
+  (locale-switch, theme-toggle, pager, sidebar-nav), `shared/hooks/*`, `shared/libs/{utils,api}.ts`,
+  tokens in `src/renderer/src/styles/globals.css`, icons from `lucide-react`.
+
+## Notes
+
+### Scope
 
 - **Stack & tooling (exists)** — Electron 42, electron-vite 5 (Vite 7) driving
   main/preload/renderer, React 19 (StrictMode), strict TS with two project refs
@@ -86,48 +135,11 @@ i18next, and packages to `.dmg` / NSIS / AppImage via electron-builder.
   `.github/workflows/{ci-checking,cd-release}.yml`.
 - Out of scope: any auth/business logic, feature data wiring, tests (FEAT-08).
 
-## Consumed API
+## Implementation home
 
-- None directly. This feature defines the **client** of the backend envelope contract
-  (`/api/v1`, `{ success, data, meta? }`) consumed by every later feature, and the secure
-  token-storage IPC bridge it relies on. It makes no real endpoint calls itself.
+Per `context/architecture.md` § Folder structure; specs at the mirrored path in `test/`
+(§ Test structure).
 
-## UI / components used
+## Check log
 
-- Layout shells (`src/renderer/src/layout/*`), `shared/components/provider/Providers.tsx`,
-  `shared/components/ui/*` (tokens-only primitives), `shared/components/widgets/*`
-  (locale-switch, theme-toggle, pager, sidebar-nav), `shared/hooks/*`, `shared/libs/{utils,api}.ts`,
-  tokens in `src/renderer/src/styles/globals.css`, icons from `lucide-react`.
-
-## Acceptance criteria
-
-- [ ] `pnpm install` succeeds; only one lockfile (`pnpm-lock.yaml`) present.
-- [ ] `@/*` alias resolves identically in `electron.vite.config.ts` and `tsconfig.web.json`;
-      main/preload stay in the node project (relative imports, `types: ["node"]`).
-- [ ] `shared/libs/api.ts` prepends `VITE_API_URL`, attaches the in-memory bearer token,
-      unwraps `{ success, data, meta? }`, throws typed `ApiError` on failure, resolves `204` to
-      `undefined`, refreshes once on `401` then retries, and clears auth on refresh failure.
-- [ ] The preload `api` surface is a typed, explicit object (`api.token.get/set/clear`) typed
-      precisely in `index.d.ts` (no `api: unknown`); the renderer never calls `ipcRenderer`
-      directly and never imports `electron`/`node:*`.
-- [ ] The refresh token is stored via main-process `safeStorage` over allowlisted, payload-
-      validated IPC channels; the access token lives only in renderer memory; no refresh token
-      in web storage; no secrets bundled in the renderer (only `VITE_API_URL`).
-- [ ] i18next loads `en/ru/uz`, the locale switch persists, and every visible string resolves
-      through `t(...)`.
-- [ ] Light/dark theme toggles via the `dark` class (light default); all visual values come
-      from `globals.css` `@theme` tokens (no hardcoded hex/px); `AppShell`/`HomePage` are
-      tokenized (no raw `neutral-*`).
-- [ ] `createHashRouter` mounts the existing `/` plus the auth and dashboard layout groups
-      with the routes in Scope; dashboard routes carry `handle.titleKey`.
-- [ ] Dashboard routes redirect unauthenticated users to `/sign-in`; authenticated users are
-      kept out of the auth group.
-- [ ] Providers compose i18n → theme → query → toaster once and mount in `main.tsx`.
-- [ ] `pnpm build` builds main/preload/renderer to `out/`; `pnpm build:mac|win|linux` produce
-      `.dmg` / NSIS / AppImage via electron-builder.
-- [ ] Tokens-only styling, a11y, secure IPC (contextIsolation on / nodeIntegration off), lint,
-      typecheck, build, and tests pass.
-
-## Tasks
-
-<!-- Left for /parse-features to decompose. -->
+<!-- Written by /review. Leave empty. -->

@@ -121,7 +121,7 @@ Scale (px): **4 / 8 / 12 / 16 / 24 / 32 / 48 / 64** (Tailwind `1 / 2 / 3 / 4 / 6
 
 ## Component registry (living document)
 
-Updated by Builders after every new component; checked by Builders before every new
+Updated by the build after every new component; checked by the build before every new
 component; audited by QA and /review. One entry per component:
 
 ```markdown

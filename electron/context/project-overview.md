@@ -72,7 +72,7 @@ mobile clients — through a native desktop shell with secure process separation
   exists for all six modules with `api/ components/ pages/ queries/ types/ validators/`
   subfolders containing only `.gitkeep`. No working screens, no auth, no API client
   yet — these are the planned milestones.
-- The first feature area becomes `context/features-list/01-<name>.md`; auth/identity is
+- The first feature area becomes `context/features/01-<name>.md`; auth/identity is
   the natural first build against the backend API.
 
 ## Out of scope

@@ -1,8 +1,9 @@
 # Feature 06 — Notifications (Desktop)
 
 - Feature ID: FEAT-06
-- Status: draft
+- Status: todo
 - Depends on: FEAT-01 (shell), FEAT-02 (auth — guarded dashboard surface)
+- App: `electron`
 
 > Source of truth for the authenticated **notifications** surface: an in-app notification
 > feed with unread tracking + mark-read actions, a preferences form, and optional native OS
@@ -17,7 +18,51 @@ unread count, mark one or all read, manage delivery preferences, and (optionally
 new notifications as native OS notifications — all through TanStack Query against the backend
 notification API via the typed client.
 
-## Scope
+## Capabilities
+
+`[x]` = available in this app (checked by `/review`). `[ ]` = not available yet.
+
+- [ ] `/notifications` renders behind the auth guard (unauthenticated → `/sign-in`).
+- [ ] The feed paginates, supports an `unread_only` filter, and shows read/unread state.
+- [ ] The unread-count badge reflects `GET /notifications/unread-count` and updates after
+      mark-read / mark-all-read.
+- [ ] Mark-read and mark-all-read call their endpoints and invalidate the feed + unread count.
+- [ ] The preferences form loads current prefs and persists via `PUT`; success/error toast;
+      optimistic update reverts on error.
+- [ ] If native notifications are scoped: a new unseen notification triggers a native OS
+      notification via the typed `window.api.notify.show` bridge (payload validated in main);
+      it degrades gracefully when unsupported; the renderer never imports `electron` directly.
+- [ ] Loading, error, and empty states render.
+- [ ] All HTTP flows through `api/notification.api` + `queries/notification.queries`; responses
+      typed via `types/notification.types`; no `fetch` in components.
+- [ ] All labels localized (en/ru/uz).
+- [ ] Tokens-only styling, a11y, secure IPC (contextIsolation on / nodeIntegration off), lint,
+      typecheck, build, and tests pass.
+
+## Contract
+
+### Consumed API
+
+Base `/api/v1/notifications`, envelope `{ success, data, meta? }`; Bearer access token
+attached by the client. Native-notification display is a local IPC bridge, not an HTTP call.
+
+- `GET /notifications?page&limit&unread_only` → paginated `AppNotification[]` with `meta`.
+- `GET /notifications/unread-count` → `{ unread }`.
+- `GET /notifications/preferences` → `NotificationPreferences`.
+- `PUT /notifications/preferences` → `NotificationPreferences`.
+- `PATCH /notifications/:id/read` → `AppNotification`.
+- `PATCH /notifications/read-all` → `{ updated }`.
+
+### UI / components used
+
+- `features/notification/components/{notification-list,preferences-form}`.
+- `shared/components/ui/*` (`card`, `table`/`item`, `switch`, `checkbox`, `badge`, `button`,
+  `tabs`, `skeleton`, `empty`, `toaster`); widgets `pager`; `shared/hooks/usePagination`;
+  `DashboardLayout`; `lucide-react` icons.
+
+## Notes
+
+### Scope
 
 - **Notifications page** (`features/notification/pages/notifications-page`, route
   `/notifications` under `DashboardLayout`) — orchestrates the feed + preferences; owns
@@ -43,44 +88,11 @@ notification API via the typed client.
 - Out of scope: real-time push/socket delivery (not wired in this template), per-notification
   deep links, badge counts on the OS dock/taskbar.
 
-## Consumed API
+## Implementation home
 
-Base `/api/v1/notifications`, envelope `{ success, data, meta? }`; Bearer access token
-attached by the client. Native-notification display is a local IPC bridge, not an HTTP call.
+Per `context/architecture.md` § Folder structure; specs at the mirrored path in `test/`
+(§ Test structure).
 
-- `GET /notifications?page&limit&unread_only` → paginated `AppNotification[]` with `meta`.
-- `GET /notifications/unread-count` → `{ unread }`.
-- `GET /notifications/preferences` → `NotificationPreferences`.
-- `PUT /notifications/preferences` → `NotificationPreferences`.
-- `PATCH /notifications/:id/read` → `AppNotification`.
-- `PATCH /notifications/read-all` → `{ updated }`.
+## Check log
 
-## UI / components used
-
-- `features/notification/components/{notification-list,preferences-form}`.
-- `shared/components/ui/*` (`card`, `table`/`item`, `switch`, `checkbox`, `badge`, `button`,
-  `tabs`, `skeleton`, `empty`, `toaster`); widgets `pager`; `shared/hooks/usePagination`;
-  `DashboardLayout`; `lucide-react` icons.
-
-## Acceptance criteria
-
-- [ ] `/notifications` renders behind the auth guard (unauthenticated → `/sign-in`).
-- [ ] The feed paginates, supports an `unread_only` filter, and shows read/unread state.
-- [ ] The unread-count badge reflects `GET /notifications/unread-count` and updates after
-      mark-read / mark-all-read.
-- [ ] Mark-read and mark-all-read call their endpoints and invalidate the feed + unread count.
-- [ ] The preferences form loads current prefs and persists via `PUT`; success/error toast;
-      optimistic update reverts on error.
-- [ ] If native notifications are scoped: a new unseen notification triggers a native OS
-      notification via the typed `window.api.notify.show` bridge (payload validated in main);
-      it degrades gracefully when unsupported; the renderer never imports `electron` directly.
-- [ ] Loading, error, and empty states render.
-- [ ] All HTTP flows through `api/notification.api` + `queries/notification.queries`; responses
-      typed via `types/notification.types`; no `fetch` in components.
-- [ ] All labels localized (en/ru/uz).
-- [ ] Tokens-only styling, a11y, secure IPC (contextIsolation on / nodeIntegration off), lint,
-      typecheck, build, and tests pass.
-
-## Tasks
-
-<!-- Left for /parse-features to decompose. -->
+<!-- Written by /review. Leave empty. -->
