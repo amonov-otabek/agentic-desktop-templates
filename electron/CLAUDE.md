@@ -25,7 +25,8 @@ work, `context/api-context.md` for the endpoints this app consumes;
 | `/solve BUG-NN-x` · `NN` · `all` | fixes open bugs one by one, asks the developer on decisions, marks them `solved` |
 | `/design-check NN` | audits a UI feature's changed screens for the generic AI look; also runs automatically, once, at the end of a UI build |
 
-The skills live in `.claude/skills/` (copied from `agentic-features`): `review`, `solve` and `design-check` (UI).
+The skills live in `.claude/skills/` (synced from `agentic-features` — edit them there and run
+its `scripts/sync_skills.py`; never edit these copies): `review`, `solve` and `design-check` (UI).
 
 ## Hard rules
 
