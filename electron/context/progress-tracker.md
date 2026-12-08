@@ -9,7 +9,7 @@ before finishing. Sessions resume from this file, not from chat history.
 
 > The single next action. Every stage updates this line as its last step.
 
-- Run `/setup`, then `build FEAT-01`.
+- Run `/setup`, then `/prototype design`, then `/prototype 01` → lock → `build FEAT-01`.
 
 ---
 

@@ -7,6 +7,7 @@
 - Status: todo
 - Depends on: FEAT-MM | none
 - App: `electron`
+- Prototype: pending
 - Out of scope: anything ambiguous you explicitly do NOT want built (and which feature owns it)
 
 ## Goal
@@ -20,6 +21,10 @@ One or two sentences: who can do what when this feature is done.
 - [ ] Page or component (`/route`) — what proves it works
 - [ ] Loading, empty, error and success states
 - [ ] Translated in every supported locale; works light and dark, from 360 px wide
+
+## Screens & flows
+
+<!-- Written by /prototype NN lock. Leave empty. -->
 
 ## Contract
 

@@ -48,6 +48,8 @@ files. If it says "no UI files to check", return verdict `pass — no UI changes
 the page that uses a changed component). Read those files and the changed components only.
 
 **4. Code audit** against `design.md`:
+- The feature's `## Screens & flows` and its artboards (when locked): a built screen that
+  differs in structure, hierarchy or actions from its artboard is a finding.
 - § Banned patterns — each one present is a finding.
 - § Design direction — fonts, accent use, density, radius, shadow, icon set, motion.
 - The recipe for this kind of screen (list, detail, form, feedback) — structure, primary

@@ -4,6 +4,7 @@
 - Status: todo
 - Depends on: FEAT-01 (shell: API client, secure token bridge, providers, HashRouter, layouts, theme, i18n)
 - App: `electron`
+- Prototype: pending
 
 > Build it with "build FEAT-02"; `/review 02` records what works.
 

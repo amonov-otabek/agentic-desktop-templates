@@ -9,7 +9,7 @@ summary; this file is the law. When they disagree, this file wins.
 project-root/
 ├── CLAUDE.md                       ← bootstrap + reading order
 ├── AGENTS.md                       ← this contract
-├── .claude/skills/                 ← setup, build, review, solve, design-check (synced copies; edit in agentic-features)
+├── .claude/skills/                 ← setup, prototype, build, review, solve, design-check (synced copies; edit in agentic-features)
 └── context/
     ├── project-overview.md         ← what we're building (developer-owned)
     ├── architecture.md             ← stack + folder structure + boundaries (HARD CONTRACT)
@@ -31,6 +31,7 @@ folder structure.
 | Stage | Trigger | Reads | Writes |
 | --- | --- | --- | --- |
 | **Setup** | `/setup` (once per project) | the template's context files | project-overview, architecture, design §1, feature files, tracker |
+| **Prototype** | `/prototype NN` · `/prototype NN lock` · `/prototype design` (UI features, before build) | feature file + design files + the canvas | artboards on the canvas; on lock: `## Screens & flows` + the `Prototype` header line; design §1 and tokens from the Components page |
 | **Build** | developer asks: "build FEAT-NN" or one capability (the `build` skill) | feature file + context files | code + tests; ticks each capability once it passes the gates |
 | **Review** | `/review NN` | feature file + the code | ticks `[x]` every capability that works, `[ ]` what is missing or broken; new bugs in `bugs.md`; sets `Status`; adds the `## Check log` |
 | **Solve** | `/solve BUG-NN-x` · `/solve NN` · `/solve all` | `bugs.md` + the code | the fix + a regression test; bug `Status` → `solved`; re-ticks the capability |
@@ -38,6 +39,17 @@ folder structure.
 Every stage ends by updating the feature `Status`, `context/progress-tracker.md` and its
 `## Next` line, running the free consistency check `python3 .claude/skills/build/scripts/kit_check.py` (zero errors),
 then stops.
+
+### Prototype (UI work — before build)
+
+A UI feature is decided on the project's design canvas before any code: `/prototype NN` draws
+its screens, modals, states and click flows per role; the developer reviews and changes them
+there; `/prototype NN lock` writes the result into the feature file as `## Screens & flows`
+and sets `- Prototype: locked <date>`. Build implements exactly that — anything it does not
+cover is a question, never an invention. `/prototype design` creates the Components page
+(foundations, controls, patterns) that fills `context/design.md` §1 and the tokens in
+`context/ui-context.md`. The canvas link lives in `context/design.md` → Prototype canvas.
+A feature with no screens carries `- Prototype: not needed (<reason>)`.
 
 ### Design check (UI work — automatic, part of the build)
 
@@ -105,6 +117,7 @@ Bug IDs are `BUG-<NN>-<n>`, never reused.
 | --- | --- |
 | Feature header, Goal, Capability wording, Contract, Notes, Implementation home | developer; agents propose edits, never apply them silently |
 | Capability checkboxes, `Status`, `## Check log` | build, review, solve |
+| `## Screens & flows`, the `Prototype` header line | `/prototype` (the developer's decisions, written on lock) |
 | `context/bugs.md` | `/review` (new bugs); the build (`design-check` decisions); `/solve` (Status, Decision, Fix); developer (`wont-fix`) |
 | `context/progress-tracker.md` | every stage that changes state |
 | `context/memory/*.md` | after a build or a solve, new knowledge only |
@@ -128,7 +141,7 @@ changed since you read it, re-read and re-apply.
    enveloped, auth-guarded APIs; no unlinked TODO/FIXME;
    duplicated operational mechanics (the same external call, SDK usage or data transformation
    in two places) fail: extract one shared service and call it from both
-7. Design: screens follow `context/design.md` + `context/ui-rules.md` (tokens only; loading, empty, error and success states)
+7. Design: screens follow the feature's locked `## Screens & flows` and `context/design.md` + `context/ui-rules.md` (tokens only; loading, empty, error and success states)
 8. Design lint (UI work only): design lint has zero errors on changed UI files; `design-check` safe fixes are applied and its decisions logged (§2 Design check)
 
 ## 6. Decisions belong to the developer
@@ -152,5 +165,12 @@ continue only after approval. Code never drifts from docs silently.
 ## 8. Interaction style
 
 - Stop at stage boundaries; the developer starts the next stage.
+- **Keep the developer on the path.** The path is in `CLAUDE.md` → The pipeline. When a request
+  skips or reorders a step (build before `/setup`, build before a locked prototype, `/solve`
+  before `/review`, a code change that belongs to no feature, a new idea mid-build), do not
+  silently follow and do not refuse: say in one or two lines **which step is being skipped, what
+  that risks, and the next step on the path**, then ask "follow the path, or continue anyway?".
+  If they continue anyway, do it and record the deviation in the tracker's Session notes.
+- Every report ends with one line: **where we are on the path and the single next step.**
 - Report failures plainly, with output.
 - Unknowns are marked TBD and surfaced, never invented.

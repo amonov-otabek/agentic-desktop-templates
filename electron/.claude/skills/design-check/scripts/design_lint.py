@@ -28,7 +28,7 @@ WEB = {".tsx", ".jsx", ".ts", ".js", ".vue", ".svelte", ".html", ".css", ".scss"
 DART = {".dart"}
 UI_EXT = WEB | DART
 SKIP_DIRS = {"node_modules", ".git", "dist", "build", "out", ".next", ".nuxt", ".dart_tool",
-             "coverage", ".expo", "ios", "android", "test", "tests", "integration_test", "e2e"}
+             "coverage", "prototype", ".expo", "ios", "android", "test", "tests", "integration_test", "e2e"}
 SKIP_FILE = re.compile(r"(\.spec\.|\.test\.|_spec\.|_test\.|\.stories\.|\.d\.ts$|\.min\.|\.g\.dart$|\.freezed\.dart$)")
 TOKEN_FILES = ["**/globals.css", "**/global.css", "**/styles.css", "**/tokens.*", "**/*tokens*",
                "**/theme.*", "**/*theme*", "**/tailwind.config.*", "**/app_colors.dart",

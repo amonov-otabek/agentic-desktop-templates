@@ -4,6 +4,7 @@
 - Status: todo
 - Depends on: none
 - App: `electron`
+- Prototype: pending
 
 > Build it with "build FEAT-01"; `/review 01` records what works.
 

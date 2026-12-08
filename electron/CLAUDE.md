@@ -21,20 +21,25 @@ work, `context/api-context.md` for the endpoints this app consumes;
 | Command | What it does |
 | --- | --- |
 | `/setup` | once per project: asks you questions and fills the context files, design direction and feature list |
+| `/prototype NN` → `/prototype NN lock` | UI features, before build: draws screens, modals and click flows per role on the design canvas; you decide there; lock writes them into the feature file |
 | _"build FEAT-NN"_ | builds the unticked capabilities, ticks each one when its gates pass |
 | `/review NN` | checks every capability of FEAT-NN (ticks `[x]` only what really works) and writes each bug into `context/bugs.md` |
 | `/solve BUG-NN-x` · `NN` · `all` | fixes open bugs one by one, asks the developer on decisions, marks them `solved` |
 | `/design-check NN` | audits a UI feature's changed screens for the generic AI look; also runs automatically, once, at the end of a UI build |
 
 The skills live in `.claude/skills/` (synced from `agentic-features` — edit them there and run
-its `scripts/sync_skills.py`; never edit these copies): `setup`, `build`, `review`, `solve` and `design-check` (UI).
+its `scripts/sync_skills.py`; never edit these copies): `setup`, `prototype` (UI), `build`, `review`, `solve` and `design-check` (UI).
 
 ## Hard rules
 
 - Fill `context/project-overview.md` and `context/architecture.md` before the first build
   (`/setup` walks you through it). Agents never guess the stack.
-- UI: fill `context/design.md` → §1 Design direction before the first UI build.
-  Agents never invent the look.
+- UI: decide before code. `/prototype design` sets the look (design.md §1); every UI feature is
+  prototyped and locked (`/prototype NN` → `/prototype NN lock`) before it is built. Agents never
+  invent a look, a screen or a flow.
+- Keep the developer on the path: when a request skips or reorders a step, say which step is
+  skipped, what it risks and the next step on the path, then let them choose. Every report ends
+  with where we are and the next step.
 - No stage auto-advances into the next. Each is started by the developer and ends with a report.
 - After every change: update the capability checkbox, the feature `Status`, the bug
   `Status`, and `context/progress-tracker.md`. The next session resumes from files, not chat.

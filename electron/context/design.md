@@ -5,9 +5,14 @@ registry live in `ui-context.md`; the rules live in `ui-rules.md`. This file add
 on top: the design direction, the patterns that are banned, and the recipes every screen of
 the same kind follows — so agents never improvise a look.
 
-> **§1 Design direction must be filled before the first UI build** — agents refuse to build
-> UI while it says TBD. The build, `/review` and the `design-check` skill check every screen
+> **§1 Design direction must be filled before the first UI build** (`/prototype design` draws
+> the options and fills it from your choice) — agents refuse to build UI while it says TBD. The build, `/review` and the `design-check` skill check every screen
 > against this file (gate 7 + gate 8).
+
+## Prototype canvas
+
+- Link: TBD (created by the first `/prototype` run; one canvas per project)
+- Pages: one per role + `Components` (foundations, controls, patterns)
 
 ## 1. Design direction (HARD — developer fills before the first UI build)
 

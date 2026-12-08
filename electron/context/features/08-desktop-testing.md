@@ -4,6 +4,7 @@
 - Status: todo
 - Depends on: FEAT-01, FEAT-02, FEAT-03, FEAT-04, FEAT-05, FEAT-06, FEAT-07
 - App: `electron`
+- Prototype: not needed (no screens — test suite)
 
 > Build it with "build FEAT-08"; `/review 08` records what works.
 

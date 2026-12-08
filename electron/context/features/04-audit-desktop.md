@@ -4,6 +4,7 @@
 - Status: todo
 - Depends on: FEAT-01 (shell), FEAT-02 (auth — guarded dashboard surface)
 - App: `electron`
+- Prototype: pending
 
 > Build it with "build FEAT-04"; `/review 04` records what works.
 
