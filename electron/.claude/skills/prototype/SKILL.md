@@ -52,7 +52,8 @@ report that the tokens now come from the canvas.
 ## 2. `/prototype NN` — draw the feature
 
 1. Read the feature file (Goal, Capabilities, Notes), `context/design.md`,
-   `context/ui-context.md`, `context/api-context.md` (what data exists), and the feature's
+   `context/ui-context.md`, `context/api-context.md` (what data exists; if the backend feature has a
+   locked `## Contract`, use its fields and errors — do not invent data the API will not return), and the feature's
    existing artboards if any. If the Components page does not exist, do step 1 first.
 2. List, before drawing, what you are about to draw: screens per role, modals, states, and
    every click with where it goes. Anything the feature file does not settle becomes a
