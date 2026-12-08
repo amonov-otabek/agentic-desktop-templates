@@ -5,14 +5,7 @@
 - Depends on: FEAT-01 (shell: API client, secure token bridge, providers, HashRouter, layouts, theme, i18n)
 - App: `electron`
 
-> Source of truth for the **desktop identity layer**: the full auth surface, session +
-> token handling backed by OS-secure storage, profile/settings, and the RBAC admin
-> user-management surface. It wires `features/identity/*` to the backend identity API; it
-> builds no backend.
->
-> HONEST STATE: **to build.** `src/renderer/src/features/identity/{api,components,pages,queries,types,validators}`
-> currently hold only `.gitkeep`. The secure-token IPC bridge and typed API client it
-> depends on are delivered by FEAT-01.
+> Build it with "build FEAT-02"; `/review 02` records what works.
 
 ## Goal
 

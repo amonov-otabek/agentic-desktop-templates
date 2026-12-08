@@ -26,9 +26,8 @@ non-negotiable for agents — the gates reject violations. Derived from the
 Package manager: **pnpm** is canonical (`pnpm-lock.yaml`, `pnpm.onlyBuiltDependencies`,
 `.npmrc`). Do not introduce a second lockfile or mix package managers.
 
-> Testing is not yet wired (no test runner in `package.json`). When a feature needs
-> tests, add Vitest + React Testing Library for the renderer (and note it in the build report
-> notes per `context/project-standards.md`); do not assume a runner exists today.
+> Tests use Vitest + React Testing Library (renderer) and are wired by FEAT-01 / FEAT-08 per
+> **Test structure** below.
 
 ## Commands
 
@@ -103,7 +102,7 @@ validators/    ← input/output schemas (form + API response shapes)
 
 Every file an agent creates must fit this tree; test files follow
 **Test structure** below. New top-level folders require
-developer approval first. (Today these folders hold only `.gitkeep` — the scaffold.)
+developer approval first.
 
 ## Test structure (HARD)
 

@@ -61,17 +61,13 @@ mobile clients — through a native desktop shell with secure process separation
   never in plain `localStorage` for refresh tokens.
 - All visual values come from design tokens; no hardcoded colors/spacing.
 
-## Scaffold status (honest)
+## Build order
 
-- **Shell in place, features planned.** The desktop shell exists and runs: main
-  process (`src/main/index.ts`), preload bridge (`src/preload/index.ts`, currently an
-  empty `api = {}` surface), renderer entry, HashRouter, `AppShell` layout, a
-  placeholder `HomePage`, the `Providers` (TanStack Query) tree, and Tailwind v4 wired
-  in.
-- **Every feature folder is an empty scaffold.** `src/renderer/src/features/<name>/`
-  exists for all six modules with `api/ components/ pages/ queries/ types/ validators/`
-  subfolders containing only `.gitkeep`. No working screens, no auth, no API client
-  yet — these are the planned milestones.
+- **Shell first (FEAT-01):** main process (`src/main/index.ts`), preload bridge
+  (`src/preload/index.ts`), renderer entry, HashRouter, `AppShell` layout, the `Providers`
+  tree, and Tailwind v4 tokens.
+- **Then the six feature modules**, each in `src/renderer/src/features/<name>/` with
+  `api/ components/ pages/ queries/ types/ validators/`.
 - The first feature area becomes `context/features/01-<name>.md`; auth/identity is
   the natural first build against the backend API.
 

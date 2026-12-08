@@ -5,11 +5,7 @@
 - Depends on: FEAT-01 (shell), FEAT-02 (auth — guarded dashboard surface)
 - App: `electron`
 
-> Source of truth for the authenticated **payments** surface: a payments list with create +
-> refund, and an invoices list with a pay action, inside the desktop `DashboardLayout`.
-> Consumes the backend `payment` domain.
->
-> HONEST STATE: **to build.** `src/renderer/src/features/payment/*` holds only `.gitkeep`.
+> Build it with "build FEAT-05"; `/review 05` records what works.
 
 ## Goal
 

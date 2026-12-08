@@ -5,11 +5,7 @@
 - Depends on: FEAT-01 (shell), FEAT-02 (auth — guarded dashboard surface)
 - App: `electron`
 
-> Source of truth for the authenticated **notifications** surface: an in-app notification
-> feed with unread tracking + mark-read actions, a preferences form, and optional native OS
-> notifications. Consumes the backend `notification` domain.
->
-> HONEST STATE: **to build.** `src/renderer/src/features/notification/*` holds only `.gitkeep`.
+> Build it with "build FEAT-06"; `/review 06` records what works.
 
 ## Goal
 

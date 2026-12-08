@@ -5,11 +5,7 @@
 - Depends on: FEAT-01 (shell), FEAT-02 (auth — guarded dashboard surface)
 - App: `electron`
 
-> Source of truth for the authenticated **audit** surface: a filterable audit-log viewer
-> and a security-alerts panel with resolve actions, inside the desktop `DashboardLayout`.
-> Consumes the backend `audit` domain.
->
-> HONEST STATE: **to build.** `src/renderer/src/features/audit/*` holds only `.gitkeep`.
+> Build it with "build FEAT-04"; `/review 04` records what works.
 
 ## Goal
 

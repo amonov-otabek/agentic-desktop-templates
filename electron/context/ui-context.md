@@ -21,8 +21,7 @@ rebuilt (lesson learned from previous projects).
 
 Single source of truth. Defined once in `src/renderer/src/styles/globals.css` via
 Tailwind v4 `@theme`, referenced everywhere by name — components never restate values.
-Today `globals.css` only holds `@import "tailwindcss"`; the first UI build adds this
-`@theme` block (and the dark overrides) before using any of it.
+The first UI build adds this `@theme` block (and the dark overrides) before using any of it.
 
 ```css
 @import "tailwindcss";
@@ -56,7 +55,7 @@ Today `globals.css` only holds `@import "tailwindcss"`; the first UI build adds 
 
   /* Radii */
   --radius-sm: 6px;
-  --radius-md: 8px;     /* default card/control radius (rounded-lg today)  */
+  --radius-md: 8px;     /* default card/control radius (rounded-lg)  */
   --radius-lg: 12px;
 }
 
@@ -133,9 +132,7 @@ component; audited by the build and /review. One entry per component:
 - Used by: pages/features using it
 ```
 
-_(empty — first entry added by the first UI build. `AppShell` and `HomePage` are the
-current placeholder shell, not yet tokenized design-system components — the first UI
-build tokenizes them.)_
+_(empty — first entry added by the first UI build.)_
 
 ## Invariants
 

@@ -5,11 +5,7 @@
 - Depends on: FEAT-01 (shell), FEAT-02 (auth — guarded dashboard surface)
 - App: `electron`
 
-> Source of truth for the authenticated **messages** surface: compose an outbound message
-> (email/sms channel) and browse the message list with delivery status, inside the desktop
-> `DashboardLayout`. Consumes the backend `message` domain (async delivery).
->
-> HONEST STATE: **to build.** `src/renderer/src/features/message/*` holds only `.gitkeep`.
+> Build it with "build FEAT-07"; `/review 07` records what works.
 
 ## Goal
 

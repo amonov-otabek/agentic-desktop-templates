@@ -5,14 +5,7 @@
 - Depends on: FEAT-01, FEAT-02, FEAT-03, FEAT-04, FEAT-05, FEAT-06, FEAT-07
 - App: `electron`
 
-> Source of truth for the **test harness**: renderer unit/component tests (Vitest + React
-> Testing Library), main/preload unit tests, and Playwright-for-Electron end-to-end flows
-> against the packaged shell, plus accessibility checks.
->
-> HONEST STATE: **to add — no test runner exists today.** `package.json` ships no `test`
-> script and no test dependencies; there is no `vitest.config`, no `playwright.config`, and
-> no `src/test/` helpers. This feature installs and wires the entire harness. The native
-> gate today is only `pnpm typecheck && pnpm lint && pnpm build`.
+> Build it with "build FEAT-08"; `/review 08` records what works.
 
 ## Goal
 
@@ -26,7 +19,7 @@ intercepted backend responses), and automated a11y assertions — all wired to p
 
 `[x]` = available in this app (checked by `/review`). `[ ]` = not available yet.
 
-- [ ] Test layout matches `context/architecture.md` → Test structure: every existing test is moved to its mirrored path and renamed to the stack suffix; nothing test-related remains under the source root; runner config (globs, setup file, e2e dir, coverage root) points at the test folder; the collected-test count is not lower after the move.
+- [ ] Test layout matches `context/architecture.md` → Test structure: every spec sits at its mirrored path with the stack suffix; nothing test-related lives under the source root; runner config (globs, setup file, e2e dir, coverage root) points at the test folder.
 - [ ] Vitest, React Testing Library, Playwright-for-Electron, and axe are installed and
       configured; `test` / `test:watch` / `test:coverage` / `test:e2e` / `test:e2e:ui` scripts
       run.
@@ -63,7 +56,7 @@ intercepted backend responses), and automated a11y assertions — all wired to p
 
 ### Test layout (HARD)
 
-All tests in this feature follow `context/architecture.md` → **Test structure**: `test/` — `main.spec.ts(x)`, `app.spec.ts(x)`, `setup.ts`, `helpers.ts(x)`, folders mirroring `src/` (`*.spec.ts(x)`), `e2e/` (`*.e2e-spec.ts`, own `helpers.ts` allowed). Any path elsewhere in this spec that sits outside that layout (`src/**/tests/`, `src/test/`, a root `tests/` or `e2e/`, `*.test.*`, `conftest.py`) describes the current/legacy suite — it is migrated by this feature, never extended.
+All tests in this feature follow `context/architecture.md` → **Test structure**: `test/` — `main.spec.ts(x)`, `app.spec.ts(x)`, `setup.ts`, `helpers.ts(x)`, folders mirroring `src/` (`*.spec.ts(x)`), `e2e/` (`*.e2e-spec.ts`, own `helpers.ts` allowed).
 
 ### Scope
 

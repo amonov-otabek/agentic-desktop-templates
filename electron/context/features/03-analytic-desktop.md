@@ -5,11 +5,7 @@
 - Depends on: FEAT-01 (shell), FEAT-02 (auth — this is a guarded dashboard surface)
 - App: `electron`
 
-> Source of truth for the authenticated **analytics** surface: a summary dashboard plus a
-> paginated event explorer with charts, inside the desktop `DashboardLayout`. Consumes the
-> backend `analytic` domain.
->
-> HONEST STATE: **to build.** `src/renderer/src/features/analytic/*` holds only `.gitkeep`.
+> Build it with "build FEAT-03"; `/review 03` records what works.
 
 ## Goal
 
