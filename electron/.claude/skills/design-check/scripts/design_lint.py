@@ -41,7 +41,7 @@ EMOJI = re.compile("[\U0001F300-\U0001FAFF\U00002600-\U000027BF\U0001F000-\U0001
 
 # (rule id, severity, regex, message, applies to: "web" | "dart" | "all", value rule?)
 RULES = [
-    ("hex-color", "error", re.compile(r"(?<![\w&.])#[0-9a-fA-F]{3,8}\b(?![\w-]|\s*[=(])"),
+    ("hex-color", "error", re.compile(r"(?:(?<=[:\"'`\[(,=])|(?<=[:,=(]\s))#(?:[0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})\b(?![\w-]|\s*[=(])"),
      "raw hex colour — use a token", "web", True),
     ("raw-color-fn", "error", re.compile(r"\b(?:rgba?|hsla?|oklch)\((?![^)]*var\()"),
      "raw colour function — use a token", "web", True),
@@ -74,6 +74,7 @@ RULES = [
     ("dart-raw-radius", "warn", re.compile(r"BorderRadius\.circular\(\s*\d"),
      "raw radius — use the radius tokens", "dart", True),
 ]
+ANCHOR_RE = re.compile(r"""\b(?:href|to|id|for|xlink:href|aria-[\w-]+|data-[\w-]+)\s*=\s*\{?["'`]#[\w-]*["'`]\}?""")
 QUOTED_HEX = re.compile(r"['\"`]#[0-9a-fA-F]{3,8}\b")
 FONT_RE = re.compile(r"(?:font-family\s*:|fontFamily\s*:|font-\[|next/font/google|fonts\.googleapis\.com|GoogleFonts\.)([^\n;]*)", re.I)
 
@@ -86,7 +87,8 @@ def run(cmd):
 
 
 def changed_files(base):
-    files = run(["git", "diff", "--name-only", "--diff-filter=ACMR", base])
+    # --relative: paths relative to the current folder, so a project inside a monorepo works
+    files = run(["git", "diff", "--name-only", "--relative", "--diff-filter=ACMR", base])
     files += run(["git", "ls-files", "--others", "--exclude-standard"])
     return [f for f in dict.fromkeys(files) if f]
 
@@ -134,7 +136,8 @@ def lint(path, token_globs, fonts_ok):
                 continue
             if rid == "hex-color" and ext in (".ts", ".js") and not QUOTED_HEX.search(line):
                 continue  # plain .ts/.js: only quoted hex strings, not `#private` fields
-            if rx.search(line):
+            probe = ANCHOR_RE.sub("", line) if rid == "hex-color" else line
+            if rx.search(probe):
                 findings.append((path, n, sev, rid, msg))
         fm = FONT_RE.search(line)
         if fm:
@@ -166,6 +169,9 @@ def main():
         files = changed_files(a.base)
     files = [f for f in files if f and is_ui(f) and Path(f).exists()]
     if not files:
+        if not a.paths and not run(["git", "rev-parse", "--is-inside-work-tree"]):
+            print("design-lint: not a git repository — pass the UI paths to check, or use --all")
+            return 1
         print("design-lint: no UI files to check")
         return 0
 
