@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""design-lint: Tier 1 of the design check. Zero LLM tokens.
+"""design-lint: the free design gate for UI code. Zero LLM tokens.
 
 Finds the patterns that make a UI look AI-generated or bypass the design tokens.
 Python 3.8+ standard library only.
@@ -150,7 +150,7 @@ def lint(path, token_globs, fonts_ok):
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Design lint (Tier 1 of design-check)")
+    ap = argparse.ArgumentParser(description="Design lint (free design gate for UI code)")
     ap.add_argument("paths", nargs="*")
     ap.add_argument("--base", default="HEAD")
     ap.add_argument("--all", action="store_true")

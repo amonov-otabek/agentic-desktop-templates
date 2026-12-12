@@ -43,7 +43,7 @@ Package manager: **pnpm** is canonical (`pnpm-lock.yaml`, `pnpm.onlyBuiltDepende
 | Package macOS | `pnpm build:mac` |
 | Package Windows | `pnpm build:win` |
 | Package Linux | `pnpm build:linux` |
-| Design lint (UI gate 8) | `python3 .claude/skills/design-check/scripts/design_lint.py` (changed files; `--all` for every UI file) |
+| Design lint (UI gate 8) | `python3 .claude/skills/feature-build/scripts/design_lint.py` (changed files; `--all` for every UI file) |
 
 Build, `/review` and `/solve` run exactly these — keep them accurate. `pnpm typecheck && pnpm lint
 && pnpm build` is the native verification gate.

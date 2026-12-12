@@ -9,7 +9,7 @@ summary; this file is the law. When they disagree, this file wins.
 project-root/
 ├── CLAUDE.md                       ← bootstrap + reading order
 ├── AGENTS.md                       ← this contract
-├── .claude/skills/                 ← setup, prototype, build, review, solve, design-check (synced copies; edit in agentic-features)
+├── .claude/skills/                 ← setup, prototype, build, review, solve (synced copies; edit in agentic-features)
 └── context/
     ├── project-overview.md         ← what we're building (developer-owned)
     ├── architecture.md             ← stack + folder structure + boundaries (HARD CONTRACT)
@@ -37,7 +37,7 @@ folder structure.
 | **Solve** | `/solve BUG-NN-x` · `/solve NN` · `/solve all` | `bugs.md` + the code | the fix + a regression test; bug `Status` → `solved`; re-ticks the capability |
 
 Every stage ends by updating the feature `Status`, `context/progress-tracker.md` and its
-`## Next` line, running the free consistency check `python3 .claude/skills/build/scripts/kit_check.py` (zero errors),
+`## Next` line, running the free consistency check `python3 .claude/skills/feature-build/scripts/kit_check.py` (zero errors),
 then stops.
 
 ### Prototype (UI work — before build)
@@ -51,29 +51,17 @@ cover is a question, never an invention. `/prototype design` creates the Compone
 `context/ui-context.md`. The canvas link lives in `context/design.md` → Prototype canvas.
 A feature with no screens carries `- Prototype: not needed (<reason>)`.
 
-### Design check (UI work — automatic, part of the build)
+### Design lint and design review (UI work)
 
 Before writing UI, the build reads `context/design.md` → §1 Design direction and §2 Banned
 patterns. If §1 still says TBD, stop and ask the developer to fill it — never invent a look.
 
-When the last capability of a feature that changed UI files passes its gates, before the
-report:
-
-1. **Tier 1 — design lint (free, no tokens):** `python3 .claude/skills/design-check/scripts/design_lint.py` on the changed files.
-   Errors fail gate 8 like any lint error: fix them and re-run.
-2. **Tier 2 — the `design-check` skill, once per feature build.** It runs in a forked
-   subagent on a cheaper model, sees only the changed screens, and returns findings without
-   editing anything.
-   - **Safe fixes** (raw value → existing token, off-scale spacing → scale step, a missing
-     loading / empty / error state, emoji → icon, contrast via an existing token): apply them,
-     then re-run Tier 1 only.
-   - **Decisions** (layout, colour, font, hierarchy, copy, adding or removing an element):
-     never change them alone. Write each into `context/bugs.md` as `needs-decision`
-     (`Found: … by design-check`) and list them in the report.
-
-Cost rules: Tier 2 runs at most once per feature build — never per capability, never per
-file edit, never from hooks — and is skipped when no UI file changed. `/review` runs Tier 1
-only. The developer runs Tier 2 on demand with `/design-check NN`.
+- **During build — design lint (free, no tokens):**
+  `python3 .claude/skills/feature-build/scripts/design_lint.py` on the changed UI files.
+  Errors fail the design-lint gate like any lint error: fix them and re-run.
+- **During `/review` — design judgement:** in its browser pass, `/review` compares each built
+  screen with its artboard and with `context/design.md`. Safe fixes become `open` bugs with the
+  exact change; anything that changes the look becomes a `needs-decision` bug for the developer.
 
 ### Feature status (derived, never guessed)
 
@@ -101,7 +89,7 @@ evidence: a file path and a passing test or command.
 - Feature: FEAT-NN · Capability: <capability text>
 - Severity: critical | important | minor
 - Status: open | needs-decision | solved | wont-fix
-- Found: YYYY-MM-DD by /review | design-check
+- Found: YYYY-MM-DD by /review
 - Where: `path/to/file:line`
 - Expected: …
 - Actual: …
@@ -118,7 +106,7 @@ Bug IDs are `BUG-<NN>-<n>`, never reused.
 | Feature header, Goal, Capability wording, Contract, Notes, Implementation home | developer; agents propose edits, never apply them silently |
 | Capability checkboxes, `Status`, `## Check log` | build, review, solve |
 | `## Screens & flows`, the `Prototype` header line | `/prototype` (the developer's decisions, written on lock) |
-| `context/bugs.md` | `/review` (new bugs); the build (`design-check` decisions); `/solve` (Status, Decision, Fix); developer (`wont-fix`) |
+| `context/bugs.md` | `/review` (new bugs, design findings included); `/solve` (Status, Decision, Fix); developer (`wont-fix`) |
 | `context/progress-tracker.md` | every stage that changes state |
 | `context/memory/*.md` | after a build or a solve, new knowledge only |
 | `architecture.md`, `*-rules.md`, `project-*.md`, `design.md` | developer; agents only with explicit approval |
@@ -142,7 +130,8 @@ changed since you read it, re-read and re-apply.
    duplicated operational mechanics (the same external call, SDK usage or data transformation
    in two places) fail: extract one shared service and call it from both
 7. Design: screens follow the feature's locked `## Screens & flows` and `context/design.md` + `context/ui-rules.md` (tokens only; loading, empty, error and success states)
-8. Design lint (UI work only): design lint has zero errors on changed UI files; `design-check` safe fixes are applied and its decisions logged (§2 Design check)
+8. Design lint (UI work only): the design lint has zero errors on changed UI files (the design
+   judgement itself happens in `/review`)
 
 ## 6. Decisions belong to the developer
 

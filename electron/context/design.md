@@ -35,7 +35,7 @@ only when written here on purpose.
 
 ## 2. Banned patterns (the generic "AI-made" look)
 
-Each one is a finding for `design-check` and `/review` unless §1 explicitly allows it.
+Each one is a finding for `/review` unless §1 explicitly allows it.
 
 - Default fonts nobody chose (Inter, Roboto, Arial, system UI) — `design-lint: default-font`.
 - Purple / indigo / violet gradients, gradient text, glowing blobs, glassmorphism by default.

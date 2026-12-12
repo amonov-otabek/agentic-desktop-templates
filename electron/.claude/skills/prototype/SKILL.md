@@ -104,7 +104,7 @@ Locked YYYY-MM-DD · canvas: <link>
    checklist matches what was decided. Capability wording is the developer's — apply only
    what they approve, then fix the tracker count.
 6. Register new shared components in `context/ui-context.md` as "planned (from prototype)".
-7. Run `python3 .claude/skills/build/scripts/kit_check.py --feature NN`, update
+7. Run `python3 .claude/skills/feature-build/scripts/kit_check.py --feature NN`, update
    `context/progress-tracker.md` (`## Next`: `build FEAT-NN`), report, stop.
 
 ## Rules
