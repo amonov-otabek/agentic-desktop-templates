@@ -41,9 +41,8 @@ empty state, toast). If §1 Design direction is TBD, draw **three directions** s
 on one sample screen and let the developer pick or mix — never ask for adjectives when you
 can show options. Avoid everything in `design.md` §2 Banned patterns.
 
-If a skill named `unslop` is installed, run it once on these boards before asking the
-developer to choose (it is a third-party skill by heydamir, CC BY 4.0 — the project's
-`design.md` wins over its defaults). Not installed → mention once that it exists; continue.
+Before asking the developer to choose, run the craft pass in `references/craft.md` on these
+boards (audit, then fix in its order).
 
 When the developer approves: write §1 Design direction in `context/design.md` (no TBD left)
 and the token values in `context/ui-context.md` from the Foundations board, and note in the
@@ -61,8 +60,8 @@ report that the tokens now come from the canvas.
 3. Draw it with the Components page's tokens and patterns only — real labels and realistic
    data from the domain, no lorem ipsum, no invented metrics. Every data screen shows its
    empty, loading and error states at least as labelled variants.
-4. If `unslop` is installed, run it once on this feature's artboards; apply what agrees with
-   `design.md`, list the rest as options.
+4. Run the craft pass (`references/craft.md`) on this feature's artboards: apply what agrees
+   with `design.md`, list anything that would change the look as an option.
 5. Report: links to each artboard grouped by role, the flow list, the open questions, and
    "review on the canvas, tell me what to change, then run `/prototype NN lock`".
    Set the feature header to `- Prototype: in review <canvas link>`. Stop.

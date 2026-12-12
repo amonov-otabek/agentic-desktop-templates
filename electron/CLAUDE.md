@@ -24,7 +24,7 @@ work, `context/api-context.md` for the endpoints this app consumes;
 | `/prototype NN` → `/prototype NN lock` | UI features, before build: draws screens, modals and click flows per role on the design canvas; you decide there; lock writes them into the feature file |
 | _"build FEAT-NN"_ | builds the unticked capabilities, ticks each one when its gates pass |
 | `/review NN` | checks every capability of FEAT-NN (ticks `[x]` only what really works), walks UI flows in a browser and judges the design, and writes each bug into `context/bugs.md` |
-| `/solve BUG-NN-x` · `NN` · `all` | fixes open bugs one by one, asks the developer on decisions, marks them `solved` |
+| `/solve BUG-NN-x` · `NN` · `all` · `"<what is wrong>"` | fixes open bugs one by one (a bug you describe is recorded first), asks the developer on decisions, marks them `solved` |
 
 The skills live in `.claude/skills/` (synced from `agentic-features` — edit them there and run
 its `scripts/sync_skills.py`; never edit these copies): `setup`, `prototype` (UI), `build`, `review` and `solve`.
@@ -36,6 +36,11 @@ its `scripts/sync_skills.py`; never edit these copies): `setup`, `prototype` (UI
 - UI: decide before code. `/prototype design` sets the look (design.md §1); every UI feature is
   prototyped and locked (`/prototype NN` → `/prototype NN lock`) before it is built. Agents never
   invent a look, a screen or a flow.
+- Right-size the process: say the lane first — Small (just do it), Medium (build → review) or
+  Large (full path, plan approved before code) — `AGENTS.md` → Lanes.
+- Write the smallest complete change: reuse before writing, no code nobody asked for, never
+  cut validation, error handling, security or accessibility. End every report with what was
+  skipped or not checked.
 - Keep the developer on the path: when a request skips or reorders a step, say which step is
   skipped, what it risks and the next step on the path, then let them choose. Every report ends
   with where we are and the next step.
