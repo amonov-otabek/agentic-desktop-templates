@@ -56,7 +56,8 @@ report that the tokens now come from the canvas.
    existing artboards if any. If the Components page does not exist, do step 1 first.
 2. List, before drawing, what you are about to draw: screens per role, modals, states, and
    every click with where it goes. Anything the feature file does not settle becomes a
-   **question with 2–3 drawn or described options** — do not pick silently.
+   **question with 2–3 drawn or described options** — do not pick silently. Ask them as
+   `AGENTS.md` §6 → How to ask says (one at a time, at most five, recommended option first).
 3. Draw it with the Components page's tokens and patterns only — real labels and realistic
    data from the domain, no lorem ipsum, no invented metrics. Every data screen shows its
    empty, loading and error states at least as labelled variants.
@@ -104,7 +105,8 @@ Locked YYYY-MM-DD · canvas: <link>
    what they approve, then fix the tracker count.
 6. Register new shared components in `context/ui-context.md` as "planned (from prototype)".
 7. Run `python3 .claude/skills/feature-build/scripts/kit_check.py --feature NN`, update
-   `context/progress-tracker.md` (`## Next`: `build FEAT-NN`), report, stop.
+   `context/progress-tracker.md` (`## Next`: `build FEAT-NN`), run the forge sync
+   (`python3 .claude/skills/feature-build/scripts/forge_sync.py`), report, stop.
 
 ## Rules
 
