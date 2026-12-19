@@ -21,13 +21,14 @@ work, `context/api-context.md` for the endpoints this app consumes;
 | Command | What it does |
 | --- | --- |
 | `/setup` | once per project: asks you questions and fills the context files, design direction and feature list |
+| `/adopt` | once, instead of `/setup`, for code that already exists (also a Spec Kit project): imports its specs into feature files, records the structure you want, and turns the gap into reviewable work — never touches the code |
 | `/prototype NN` → `/prototype NN lock` | UI features, before build: draws screens, modals and click flows per role on the design canvas; you decide there; lock writes them into the feature file |
 | _"build FEAT-NN"_ | builds the unticked capabilities, ticks each one when its gates pass |
 | `/review NN` | checks every capability of FEAT-NN (ticks `[x]` only what really works), walks UI flows in a browser and judges the design, and writes each bug into `context/bugs.md` |
 | `/solve BUG-NN-x` · `NN` · `all` · `"<what is wrong>"` | fixes open bugs one by one (a bug you describe is recorded first), asks the developer on decisions, marks them `solved` |
 
 The skills live in `.claude/skills/` (synced from `agentic-features` — edit them there and run
-its `scripts/sync_skills.py`; never edit these copies): `setup`, `prototype` (UI), `build`, `review` and `solve`.
+its `scripts/sync_skills.py`; never edit these copies): `setup`, `adopt`, `prototype` (UI), `build`, `review` and `solve`.
 
 ## Hard rules
 
