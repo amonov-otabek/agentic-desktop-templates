@@ -21,12 +21,12 @@ and automated accessibility assertions — all run through `uv run pytest`.
 `[x]` = available in this app (checked by `/review`). `[ ]` = not available yet.
 
 - [ ] Test layout matches `context/architecture.md` → Test structure: every spec sits at its mirrored path with the stack suffix; nothing test-related lives under the source root; runner config (globs, setup file, e2e dir, coverage root) points at the test folder.
-- [ ] pytest, pytest-qt and pytest-cov are installed (dev dependency group) and configured in
-      `pyproject.toml`; the unit, coverage and e2e commands from `context/architecture.md` →
+- [ ] The FEAT-01 runner wiring (pytest, pytest-qt, pytest-cov, `pyproject.toml` config) is
+      verified and still matches Test structure; the unit, coverage and e2e commands from `context/architecture.md` →
       Commands run and collect more than zero specs.
 - [ ] `test/setup.py` (pytest plugin: fake config, in-memory keyring, temp `QSettings`,
-      `httpx.MockTransport`) and `test/helpers.py` (fakes, builders, envelope factories) exist
-      and are used by the specs; the suite passes on a clean checkout with no `.env`.
+      `httpx.MockTransport`) and `test/helpers.py` (fakes, builders, envelope factories), both
+      from FEAT-01, are extended here and used by every spec; the suite passes on a clean checkout with no `.env`.
 - [ ] `core/network/api_client.py` is unit-tested (envelope, `ApiError`, 204, `meta`,
       401-refresh single-flight, timeout → `NetworkError`) and the auth service is tested
       against the in-memory keyring (no real credential store).
@@ -65,7 +65,11 @@ All tests in this feature follow `context/architecture.md` → **Test structure*
 
 ### Scope
 
-#### Tooling & config to install
+#### Tooling & config (wired in FEAT-01 — verified and extended here)
+
+FEAT-01 created the runner config and the fixed root files; nothing below is created a second
+time. New in this feature: fake repositories, the accessibility helper, the e2e folder and the
+breadth specs.
 
 - `pytest`, `pytest-qt`, `pytest-cov` in the dev dependency group (`uv add --dev …`).
 - `pyproject.toml` `[tool.pytest.ini_options]`: `testpaths = ["test"]`,
@@ -117,21 +121,24 @@ ruff / mypy gate. No extra script layer.
 - Form models: `test/features/identity/models/auth_forms_spec.py`,
   `test/features/message/models/message_spec.py`,
   `test/features/payment/models/payment_spec.py`.
-- `test/theme/theme_spec.py` — every placeholder in `app.qss` resolves to a token in both modes.
+- `test/theme/theme_spec.py` — every placeholder in `app.qss` resolves to a token in both modes;
+  switching mode changes the application palette and colour scheme, not only the stylesheet.
 - One+ representative view and viewmodel per feature domain (identity sign-in/sign-up forms;
   analytic stat cards; audit alert table resolve; payment list refund; notification list
   mark-read; message compose/list) against fake repositories.
 
 #### E2E (pytest-qt, offscreen)
 
-- `test/e2e/launch_e2e_spec.py` — the app boots through the real bootstrap, the main window
+- `test/e2e/launch_e2e_spec.py` — the app boots through the real `bootstrap(qapp, settings=…,
+  transport=…, instance_name=…)` (never `main()` — the `QApplication` is pytest-qt's), the main window
   shows the sign-in screen, and the accessibility sweep finds no unnamed controls.
 - `test/e2e/auth_gate_e2e_spec.py` — navigating to a guarded screen while unauthenticated
   lands on `sign_in`.
 - `test/e2e/auth_flow_e2e_spec.py` — sign-in happy path lands on `dashboard` and stores the
   refresh token in the (in-memory) keyring; sign-out returns to `sign_in` and clears it.
-- `test/e2e/preferences_e2e_spec.py` — locale switch persists across a second bootstrap; theme
-  switch persists across a second bootstrap (same temp `QSettings`).
+- `test/e2e/preferences_e2e_spec.py` — locale switch persists across a second `bootstrap(...)`
+  call; theme switch persists across a second `bootstrap(...)` call (same temp `QSettings`; the
+  first window is closed and its single-instance server released before the second call).
 - Out of scope: launching the packaged PyInstaller build (checked by hand or in the CI build
   matrix per OS), screen-reader testing with real assistive technology, visual regression.
 

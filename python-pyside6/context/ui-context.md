@@ -11,6 +11,11 @@ rebuilt (lesson learned from previous projects).
   dark or "follow the OS" (`QGuiApplication.styleHints().colorScheme()`); the choice is saved
   in `QSettings` and switching re-renders and re-applies the stylesheet without a restart.
 - Base style: Qt's **Fusion** style on every OS, so the stylesheet renders the same everywhere.
+- The stylesheet alone does not theme everything (menus, tooltips, `QMessageBox` /
+  `QFileDialog`, item-view alternates). `theme/theme.py` therefore also sets the application
+  colour scheme (`QGuiApplication.styleHints().setColorScheme(...)`, Qt ≥ 6.8) and a
+  `QPalette` built from the tokens, before it applies the stylesheet — on start and on every
+  mode switch.
 - Personality: **clean, professional, desktop-native** — calm neutrals, a single
   accent, generous whitespace, dense-enough for productivity views. Matches the web
   and mobile clients of the same backend.
@@ -99,7 +104,7 @@ QPushButton[variant="primary"] { background: $accent; color: $accent_foreground;
 | Success / warning / error states | `success` / `warning` / `destructive` |
 | Chart / data-viz series | `chart[0]` … `chart[4]` |
 
-Code that needs a colour object (Qt Charts series, custom painting) asks the theme for it
+Code that needs a colour object (chart series, custom painting) asks the theme for it
 (`theme.color("accent")` returns a `QColor` built from the token) — it never builds one from a literal.
 
 ## Typography scale

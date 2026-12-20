@@ -22,19 +22,21 @@ automated a11y assertions — all wired to pnpm scripts and cargo.
 `[x]` = available in this app (checked by `/review`). `[ ]` = not available yet.
 
 - [ ] Test layout matches `context/architecture.md` → Test structure: every spec sits at its mirrored path with the stack suffix (`.spec.ts(x)` in `test/`, `_spec.rs` in `src-tauri/test/`); nothing test-related lives under a source root (no inline `#[cfg(test)]`); runner config (globs, setup file, e2e dir, coverage root, the `spec` target) points at the test folders.
-- [ ] Vitest, React Testing Library, WebdriverIO and axe are installed and configured;
-      `test` / `test:watch` / `test:coverage` / `test:e2e` scripts run; `src-tauri/Cargo.toml`
-      has `autotests = false`, the `spec` target and the `tauri` `test` dev feature.
-- [ ] `renderWithProviders` (i18n + Query + router + mocked IPC) and
-      `test/setup.ts` exist and are used by component tests.
+- [ ] On top of the FEAT-01 runners (Vitest, the core `spec` target), WebdriverIO,
+      `tauri-driver`, axe and `@vitest/coverage-v8` are installed and configured; `test` /
+      `test:watch` / `test:coverage` / `test:e2e` scripts run.
+- [ ] `renderWithProviders` (i18n + Query + router + mocked IPC) and `test/setup.ts` (both from
+      FEAT-01) are used by every component test; every source file with logic has its spec.
 - [ ] The core HTTP client is tested against a local stub server (envelope, `AppError`, 204,
       `meta`, 401-refresh-once) and the auth service against an in-memory `TokenStore` (no
       real credential store).
 - [ ] The IPC contract is tested on both sides: `src-tauri/test/app_spec.rs` drives commands on
       the mock runtime and asserts the `{ code, message, fields? }` error shape;
       `test/shared/ipc/*.spec.ts` assert each wrapper sends the expected command name + args
-      and maps rejections to `IpcError`; `main_spec.rs` asserts every registered command is in
-      `build.rs` and `capabilities/main.json`.
+      and maps rejections to `IpcError`; `main_spec.rs` reads the command names from `build.rs` and the
+      `allow-*` entries of `capabilities/main.json` (`include_str!`), asserts both sets are equal
+      (underscores ↔ hyphens) and that each name answers through `get_ipc_response` with
+      something other than "command not found".
 - [ ] At least one component test per feature (identity, analytic, audit, payment,
       notification, message) runs against mocked hooks/IPC.
 - [ ] WebdriverIO + `tauri-driver` launches the built app on Linux (CI) and covers: launch +
@@ -71,6 +73,11 @@ All tests in this feature follow `context/architecture.md` → **Test structure*
 
 #### Tooling & config to install
 
+FEAT-01 already wired Vitest, the core `spec` target and the fixed root files of both test
+roots (`setup`, `helpers`, `main`, `app`). The items below that exist are verified and extended
+here — not created a second time; new in this feature: coverage, WebdriverIO + `tauri-driver`,
+axe and the e2e folder.
+
 - `vitest` (`jsdom` env) + `@vitest/coverage-v8`.
 - `@testing-library/react`, `@testing-library/user-event`, `@testing-library/jest-dom`.
 - `@wdio/cli` with the local runner, the Mocha framework and the spec reporter (exact
@@ -104,7 +111,7 @@ added alongside the existing `typecheck` / `lint` / build gate. Core:
 
 #### API & IPC mocking
 
-- Component tests mock the feature query hooks (`vi.mock("../queries/*.queries")`) and the
+- Component tests mock the feature query hooks (`vi.mock("@/features/<name>/queries/<name>Queries")`) and the
   toast hook, asserting on rendered data and on `IpcError.fields` without a core or backend.
 - `shared/ipc` wrappers are unit-tested with `mockIPC` (command name, argument shape,
   rejection → typed `IpcError`); `events.ts` with `mockIPC(..., { shouldMockEvents: true })`.
@@ -126,11 +133,11 @@ added alongside the existing `typecheck` / `lint` / build gate. Core:
 
 - `shared/ipc/invoke.spec.ts`, `shared/ipc/events.spec.ts`, `shared/ipc/identity.spec.ts` —
   wrapper contract.
-- Zod validators: `identity/validators/auth.validator.spec.ts`,
-  `message/validators/message.validator.spec.ts`,
-  `payment/validators/payment.validator.spec.ts`.
+- Zod validators: `identity/validators/authValidator.spec.ts`,
+  `message/validators/messageValidator.spec.ts`,
+  `payment/validators/paymentValidator.spec.ts`.
 - One+ representative component per feature domain (identity sign-in/sign-up forms; analytic
-  stat-cards; audit alert-table resolve; payment payment-list refund; notification list
+  StatCards; audit AlertTable resolve; payment PaymentList refund; notification list
   mark-read; message compose/list) against mocked hooks/IPC.
 
 #### Core specs (cargo)

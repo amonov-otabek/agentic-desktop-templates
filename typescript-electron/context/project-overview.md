@@ -1,7 +1,7 @@
 # Project Overview
 
 A concise, high-level summary of this project. Every agent reads this before any
-feature work. Derived from the `desktop/electron` template — a cross-platform
+feature work. Derived from the `typescript-electron` template — a cross-platform
 desktop client that consumes the backend monolith API.
 
 ## What we are building

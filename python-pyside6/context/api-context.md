@@ -60,10 +60,14 @@ The client raises it as `ApiError(status, code, message, fields)` (`core/error/a
 - **Secure token storage:** the refresh token is stored in the OS credential store via
   `keyring` (`core/storage/token_store.py`), **not** in `QSettings`, a file or SQLite. The
   access token lives in memory only. If the platform has no credential store
-  (`keyring.errors.NoKeyringError`), the session lasts until the app closes and the user is told.
+  or it is locked or fails (any `keyring.errors.KeyringError`, of which `NoKeyringError` is one),
+  the session lasts until the app closes and the user is told.
 - **Refresh handling:** the API client catches `401` (expired access token), refreshes once
   — single-flight: concurrent workers wait for the same refresh — and retries the request
-  once; a failed refresh clears auth and navigates to sign-in.
+  once; a failed refresh clears the tokens and raises `SessionExpiredError` — the auth session
+  (a `QObject` on the GUI thread) emits `session_expired` and the main window navigates to
+  sign-in. The client itself never calls the navigator (it runs on a worker). A `403` never
+  ends the session.
 - **Authorization:** the backend enforces roles/permissions. The app hides or
   disables UI by role for UX only — it never relies on the client for enforcement.
 
@@ -84,7 +88,7 @@ The client raises it as `ApiError(status, code, message, fields)` (`core/error/a
 ## Networking conventions
 
 - Base URL comes from typed config (`APP_API_BASE_URL` through `core/config/settings.py`),
-  never hardcoded per call.
+  never hardcoded per call; `https://` only in a frozen / production build.
 - All calls go through the shared typed API client, from repositories, on a worker thread —
   no `httpx` call in a view, a viewmodel or a slot.
 - Every request has connect / read timeouts; TLS verification is always on.

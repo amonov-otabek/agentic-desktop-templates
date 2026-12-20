@@ -30,8 +30,8 @@ notification API via the typed client.
       notification via the typed `window.api.notify.show` bridge (payload validated in main);
       it degrades gracefully when unsupported; the renderer never imports `electron` directly.
 - [ ] Loading, error, and empty states render.
-- [ ] All HTTP flows through `api/notification.api` + `queries/notification.queries`; responses
-      typed via `types/notification.types`; no `fetch` in components.
+- [ ] All HTTP flows through `api/notificationApi` + `queries/notificationQueries`; responses
+      typed via `types/notificationTypes`; no `fetch` in components.
 - [ ] All labels localized (en/ru/uz).
 - [ ] Tokens-only styling, a11y, secure IPC (contextIsolation on / nodeIntegration off), lint,
       typecheck, build, and tests pass.
@@ -52,23 +52,23 @@ attached by the client. Native-notification display is a local IPC bridge, not a
 
 ### UI / components used
 
-- `features/notification/components/{notification-list,preferences-form}`.
-- `shared/components/ui/*` (`card`, `table`/`item`, `switch`, `checkbox`, `badge`, `button`,
-  `tabs`, `skeleton`, `empty`, `toaster`); widgets `pager`; `shared/hooks/usePagination`;
+- `features/notification/components/{NotificationList,PreferencesForm}`.
+- `shared/components/ui/*` (`Card`, `Table`/`Item`, `Switch`, `Checkbox`, `Badge`, `Button`,
+  `Tabs`, `Skeleton`, `Empty`, `Toaster`); widgets `Pager`; `shared/hooks/usePagination`;
   `DashboardLayout`; `lucide-react` icons.
 
 ## Notes
 
 ### Scope
 
-- **Notifications page** (`features/notification/pages/notifications-page`, route
+- **Notifications page** (`features/notification/pages/NotificationsPage`, route
   `/notifications` under `DashboardLayout`) — orchestrates the feed + preferences; owns
   data fetching.
-- **Notification list** (`components/notification-list`) — paginated feed with an unread-only
+- **Notification list** (`components/NotificationList`) — paginated feed with an unread-only
   filter; per-item Mark-read and a Mark-all-read action; visual read/unread state.
 - **Unread count** — `useUnreadCount` drives a badge (dashboard header / user nav) and
   refreshes after mark-read.
-- **Preferences form** (`components/preferences-form`) — channel/category toggles; loads
+- **Preferences form** (`components/PreferencesForm`) — channel/category toggles; loads
   current preferences and persists via PUT (optimistic where safe).
 - **Native notifications (optional, if scoped)** — when an unseen notification arrives, the
   renderer requests a native OS notification through a typed preload bridge method
@@ -76,11 +76,11 @@ attached by the client. Native-notification display is a local IPC bridge, not a
   `notification:show` IPC channel, payload validated in main). Clicking it can focus the
   window via `notification:focus`. Falls back silently when unsupported. The HTTP feed
   remains the source of truth; native banners are a presentation layer only.
-- **Queries** (`queries/notification.queries`) — `useNotifications`, `useUnreadCount`,
+- **Queries** (`queries/notificationQueries`) — `useNotifications`, `useUnreadCount`,
   `usePreferences`, `useUpdatePreferences`, `useMarkRead`, `useMarkAllRead`; mutations
-  invalidate the feed + unread count. Typed via `types/notification.types`
+  invalidate the feed + unread count. Typed via `types/notificationTypes`
   (`AppNotification`, `NotificationPreferences`, `NotificationListQuery`); fetched via
-  `api/notification.api`.
+  `api/notificationApi`.
 - Loading / error / empty / success states.
 - Out of scope: real-time push/socket delivery (not wired in this template), per-notification
   deep links, badge counts on the OS dock/taskbar.

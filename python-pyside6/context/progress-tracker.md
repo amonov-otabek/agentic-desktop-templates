@@ -19,7 +19,7 @@ Statuses: `todo` · `in-progress` · `done` (derived from the capability checkbo
 
 | Feature | Title | Status | Capabilities ([x]/total) | Open bugs | Updated |
 | ------- | ----- | ------ | ------------------------ | --------- | ------- |
-| FEAT-01 | Desktop Shell & Scaffold | todo | 0/12 | 0 | 2026-12-05 |
+| FEAT-01 | Desktop Shell & Scaffold | todo | 0/13 | 0 | 2026-12-05 |
 | FEAT-02 | Identity & Auth (Desktop) | todo | 0/11 | 0 | 2026-12-05 |
 | FEAT-03 | Analytics Dashboard (Desktop) | todo | 0/8 | 0 | 2026-12-05 |
 | FEAT-04 | Audit Log & Alerts (Desktop) | todo | 0/8 | 0 | 2026-12-05 |
@@ -43,3 +43,9 @@ scope change), with the gates that ran.
 ## Open questions
 
 Questions waiting for the developer, with the options and the recommendation.
+
+- **Chart library** (blocks the events chart, FEAT-03): Qt Charts `PySide6.QtCharts` (GPLv3 or a
+  commercial Qt licence — not LGPL) · `pyqtgraph` (MIT) · a small `QPainter` chart widget in
+  `shared/widgets/`. Recommendation: the `QPainter` widget or `pyqtgraph` if the app ships
+  closed-source; Qt Charts only with a GPL-compatible or commercial licence. Answer goes into
+  `context/architecture.md` → Stack → Charts.

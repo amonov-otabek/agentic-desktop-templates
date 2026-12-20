@@ -27,8 +27,8 @@ TanStack Query against the backend payment API through typed core commands.
 - [ ] The invoice list paginates/filters by `status`; Pay calls `invoice_pay`
       (`PATCH /invoices/:id/pay`) and refetches.
 - [ ] Loading, error, and empty states render on every list/form.
-- [ ] All data flows through `queries/payment.queries` → `api/payment.api` →
-      `shared/ipc/payment.ts`; results typed via `types/payment.types`; no `invoke` or `fetch`
+- [ ] All data flows through `queries/paymentQueries` → `api/paymentApi` →
+      `shared/ipc/payment.ts`; results typed via `types/paymentTypes`; no `invoke` or `fetch`
       in components.
 - [ ] All labels localized (en/ru/uz).
 - [ ] Tokens-only styling, a11y, secure IPC (`shared/ipc` only, every command listed in
@@ -61,28 +61,28 @@ listed in `build.rs` and `capabilities/main.json`.
 
 ### UI / components used
 
-- `features/payment/components/{payment-list,payment-create-form,invoice-list}`.
-- `shared/components/ui/*` (`table`, `card`, `input`, `field`, `select`, `button`,
-  `dialog`/`alert-dialog` for refund/pay confirm, `badge`, `skeleton`, `empty`, `toaster`);
-  widgets `pager`; `shared/hooks/usePagination`; `DashboardLayout`; `lucide-react` icons.
+- `features/payment/components/{PaymentList,PaymentCreateForm,InvoiceList}`.
+- `shared/components/ui/*` (`Table`, `Card`, `Input`, `Field`, `Select`, `Button`,
+  `Dialog`/`AlertDialog` for refund/pay confirm, `Badge`, `Skeleton`, `Empty`, `Toaster`);
+  widgets `Pager`; `shared/hooks/usePagination`; `DashboardLayout`; `lucide-react` icons.
 
 ## Notes
 
 ### Scope
 
-- **Payments page** (`features/payment/pages/payments-page`, route `/payments` under
+- **Payments page** (`features/payment/pages/PaymentsPage`, route `/payments` under
   `DashboardLayout`) — orchestrates the payments list, the create form, and the invoices
   list; owns data fetching.
-- **Payment list** (`components/payment-list`) — paginated, filterable by `status`; per-row
+- **Payment list** (`components/PaymentList`) — paginated, filterable by `status`; per-row
   refund action.
-- **Payment create form** (`components/payment-create-form`) — Zod-validated
-  (`validators/payment.validator`) amount/currency/description; create mutation.
-- **Invoice list** (`components/invoice-list`) — paginated, filterable by `status`; per-row
+- **Payment create form** (`components/PaymentCreateForm`) — Zod-validated
+  (`validators/paymentValidator`) amount/currency/description; create mutation.
+- **Invoice list** (`components/InvoiceList`) — paginated, filterable by `status`; per-row
   Pay action.
-- **Queries** (`queries/payment.queries`) — `usePayments`, `useCreatePayment`,
+- **Queries** (`queries/paymentQueries`) — `usePayments`, `useCreatePayment`,
   `useRefundPayment`, `useInvoices`, `usePayInvoice`; mutations invalidate the relevant
-  lists. Typed via `types/payment.types` (`Payment`, `Invoice`, `CreatePaymentDto`,
-  `PaymentListQuery`, `InvoiceListQuery`); fetched via `api/payment.api`
+  lists. Typed via `types/paymentTypes` (`Payment`, `Invoice`, `CreatePaymentDto`,
+  `PaymentListQuery`, `InvoiceListQuery`); fetched via `api/paymentApi`
   (→ `shared/ipc/payment.ts`).
 - **Core** — `commands/payment.rs`, `services/payment.rs` (validates amount, currency and
   status enums; money is an integer in minor units, never a float), `http/payment.rs`.

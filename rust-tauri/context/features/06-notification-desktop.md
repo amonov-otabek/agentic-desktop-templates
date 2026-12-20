@@ -31,8 +31,8 @@ notification API through typed core commands.
       payload validated in the core); it degrades gracefully when permission is denied or the
       OS has no notification service; the UI never imports the plugin package.
 - [ ] Loading, error, and empty states render.
-- [ ] All data flows through `queries/notification.queries` → `api/notification.api` →
-      `shared/ipc/notification.ts`; results typed via `types/notification.types`; no `invoke`
+- [ ] All data flows through `queries/notificationQueries` → `api/notificationApi` →
+      `shared/ipc/notification.ts`; results typed via `types/notificationTypes`; no `invoke`
       or `fetch` in components.
 - [ ] All labels localized (en/ru/uz).
 - [ ] Tokens-only styling, a11y, secure IPC (`shared/ipc` only, every command listed in
@@ -69,23 +69,23 @@ listed in `build.rs` and `capabilities/main.json`.
 
 ### UI / components used
 
-- `features/notification/components/{notification-list,preferences-form}`.
-- `shared/components/ui/*` (`card`, `table`/`item`, `switch`, `checkbox`, `badge`, `button`,
-  `tabs`, `skeleton`, `empty`, `toaster`); widgets `pager`; `shared/hooks/usePagination`;
+- `features/notification/components/{NotificationList,PreferencesForm}`.
+- `shared/components/ui/*` (`Card`, `Table`/`Item`, `Switch`, `Checkbox`, `Badge`, `Button`,
+  `Tabs`, `Skeleton`, `Empty`, `Toaster`); widgets `Pager`; `shared/hooks/usePagination`;
   `DashboardLayout`; `lucide-react` icons.
 
 ## Notes
 
 ### Scope
 
-- **Notifications page** (`features/notification/pages/notifications-page`, route
+- **Notifications page** (`features/notification/pages/NotificationsPage`, route
   `/notifications` under `DashboardLayout`) — orchestrates the feed + preferences; owns
   data fetching.
-- **Notification list** (`components/notification-list`) — paginated feed with an unread-only
+- **Notification list** (`components/NotificationList`) — paginated feed with an unread-only
   filter; per-item Mark-read and a Mark-all-read action; visual read/unread state.
 - **Unread count** — `useUnreadCount` drives a badge (dashboard header / user nav) and
   refreshes after mark-read.
-- **Preferences form** (`components/preferences-form`) — channel/category toggles; loads
+- **Preferences form** (`components/PreferencesForm`) — channel/category toggles; loads
   current preferences and persists via PUT (optimistic where safe).
 - **Native notifications (optional, if scoped)** — adding `tauri-plugin-notification` is a
   developer decision recorded in this file. When an unseen notification arrives, the UI
@@ -96,11 +96,11 @@ listed in `build.rs` and `capabilities/main.json`.
   `notification:*` permission; the core checks the plugin's permission state before
   showing. Falls back silently when denied or unsupported. The HTTP feed remains the source of
   truth; native banners are a presentation layer only.
-- **Queries** (`queries/notification.queries`) — `useNotifications`, `useUnreadCount`,
+- **Queries** (`queries/notificationQueries`) — `useNotifications`, `useUnreadCount`,
   `usePreferences`, `useUpdatePreferences`, `useMarkRead`, `useMarkAllRead`; mutations
-  invalidate the feed + unread count. Typed via `types/notification.types`
+  invalidate the feed + unread count. Typed via `types/notificationTypes`
   (`AppNotification`, `NotificationPreferences`, `NotificationListQuery`); fetched via
-  `api/notification.api` (→ `shared/ipc/notification.ts`).
+  `api/notificationApi` (→ `shared/ipc/notification.ts`).
 - **Core** — `commands/notification.rs`, `services/notification.rs`, `http/notification.rs`.
 - Loading / error / empty / success states.
 - Out of scope: real-time push/socket delivery (not wired in this template), per-notification

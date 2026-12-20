@@ -5,6 +5,13 @@ surface (envelope shape, auth model, endpoint registry) lives in `context/api-co
 — this file says how to build it. Agents read both before any backend work; the
 gates enforce both.
 
+This app owns no server: the backend is a separate project. Here these rules apply to the
+client side of the HTTP contract — read "endpoint" / "route handler" as a repository method
+plus its service, "response" as what a repository returns (typed models, or a raised typed
+error). Nobody builds route handlers, status codes or envelopes in this app. The resource-design,
+status-code and database sections describe the backend the app talks to; the database section
+applies locally only if a feature adds the SQLite cache.
+
 ## The golden rules
 
 1. **Validate at the boundary.** Every input (body, params, query, headers) is

@@ -20,7 +20,7 @@ non-negotiable for agents — the gates reject violations. Sibling to the
 | Preferences           | `QSettings`                                             | non-secret prefs, window state |
 | Offline cache         | SQLite (stdlib `sqlite3`) — only where a feature needs it | local cache      |
 | Theming               | `theme/tokens.py` + `theme/app.qss` (Qt Style Sheet rendered from the tokens) | light + dark |
-| Charts                | Qt Charts (`PySide6.QtCharts`)                          | data visualisation |
+| Charts                | **TBD — decided at `/setup`** (options: Qt Charts `PySide6.QtCharts` — GPLv3 or commercial Qt licence, not LGPL; `pyqtgraph` — MIT; a small `QPainter` chart widget in `shared/widgets/`; recommended: the `QPainter` widget or `pyqtgraph` when the app ships closed-source) | data visualisation |
 | i18n                  | Qt translation system — `tr()`, `.ts` → `.qm` (`pyside6-lupdate`, `pyside6-lrelease`) | localization |
 | Icons                 | one icon set chosen in `context/design.md` §1, bundled as SVG in `resources/icons/` | iconography |
 | Packaging             | PyInstaller (one-folder build per OS, spec file committed) | distributables  |
@@ -46,8 +46,8 @@ a second lockfile or another package manager.
 | Tests (unit + widget) | `uv run pytest test --ignore=test/e2e` |
 | Coverage | `uv run pytest test --ignore=test/e2e --cov=app --cov-report=term-missing` |
 | E2E (offscreen) | `QT_QPA_PLATFORM=offscreen uv run pytest test/e2e` |
-| Translations: update sources | `uv run pyside6-lupdate -extensions py src/app -ts src/app/i18n/app_ru.ts src/app/i18n/app_uz.ts` |
-| Translations: compile | `uv run pyside6-lrelease src/app/i18n/app_ru.ts -qm resources/i18n/app_ru.qm` (one call per locale) |
+| Translations: update sources | `uv run pyside6-lupdate -extensions py src/app -ts src/app/i18n/app_ru.ts src/app/i18n/app_uz.ts`, then `uv run pyside6-lupdate -extensions py -pluralonly src/app -ts src/app/i18n/app_en.ts` (English plural forms) |
+| Translations: compile | `uv run pyside6-lrelease src/app/i18n/app_ru.ts -qm resources/i18n/app_ru.qm` (one call per locale: `en`, `ru`, `uz`) |
 | Build (package for the current OS) | `uv run pyinstaller packaging/app.spec --noconfirm` |
 | Design lint (UI gate 8) | `python3 .claude/skills/feature-build/scripts/design_lint.py` (changed files; `--all` for every UI file) |
 
@@ -63,14 +63,16 @@ with `$env:QT_QPA_PLATFORM="offscreen"` first.
 
 Absolute imports rooted at the `app` package (`from app.core...`, `from app.features...`,
 `from app.shared...`). No deep `..`-relative chains. `src/` layout: the package is installed
-into the environment by `uv sync`.
+into the environment by `uv sync` — which happens only when `pyproject.toml` has a
+`[build-system]` (hatchling, with `[tool.hatch.build.targets.wheel] packages = ["src/app"]`).
+Without it `uv run python -m app` fails with "No module named app" while pytest still passes.
 
 ```
 pyproject.toml                 ← project metadata, dependencies, ruff / mypy / pytest config
 uv.lock                        ← the only lockfile
 src/app/
 ├── __main__.py                ← `python -m app` entry: calls main() — nothing else
-├── main.py                    ← bootstrap: QApplication, config, container, single instance, run
+├── main.py                    ← main(): QApplication + exec; bootstrap(app, …): config, container, single instance, window
 ├── app.py                     ← main window: theme, navigation, auth gate
 ├── core/
 │   ├── network/               ← api_client.py (httpx), envelope.py, auth_session.py
@@ -135,7 +137,7 @@ src/app/shared/widgets/pager.py                              → test/shared/wid
 ```
 
 1. **One location only.** Every test file lives under `test/` at the project root — never next to a source file, never inside a module/feature folder, never in a second test folder.
-2. **Fixed root files — nothing else at the root.** `main_spec.py` covers the bootstrap only: `QApplication` creation, config load, container wiring, single-instance handling, clean exit. `app_spec.py` covers the main window only: theme applied, navigation, auth gate. `setup.py` makes the suite self-contained: pytest-qt configuration (`qapp` / `qtbot`), a fake config, an in-memory keyring backend, `QSettings` redirected to a temp folder, an `httpx.MockTransport` — no assertions. It is loaded as a pytest plugin (`-p test.setup`), so no `conftest.py` and no developer `.env` file are needed. `helpers.py` holds fixture data, fakes and builders — no assertions, no fixtures. Besides these four (and `__init__.py`), the root holds only mirrored folders and `e2e/`.
+2. **Fixed root files — nothing else at the root.** `main_spec.py` covers the bootstrap only, by calling `bootstrap(qapp, settings=…, transport=…, instance_name=…)` with pytest-qt's `qapp` (a process has one `QApplication`, so `main()` itself — which only creates it, calls `bootstrap` and `exec()` — is not called from a spec): config load, container wiring, single-instance handling under a unique instance name, the window it returns. `app_spec.py` covers the main window only: theme applied, navigation, auth gate. `setup.py` makes the suite self-contained: pytest-qt configuration (`qapp` / `qtbot`), a fake config, an in-memory keyring backend, `QSettings` redirected to a temp folder, an `httpx.MockTransport` — no assertions. It is loaded as a pytest plugin (`-p test.setup`), so no `conftest.py` and no developer `.env` file are needed. `helpers.py` holds fixture data, fakes and builders — no assertions, no fixtures. Besides these four (and `__init__.py`), the root holds only mirrored folders and `e2e/`.
 3. **Mirror the source tree.** Every other spec sits at the path of the file it tests under `src/app/`: same folder names, same file name, plus the `_spec.py` suffix (`api_client.py` → `api_client_spec.py`; `test_*.py` is not used). `__main__.py` has no spec of its own — it only calls `main()`, which `main_spec.py` covers.
 4. **One spec per source file.** Moving or renaming a source file moves or renames its spec in the same change.
 5. **No catch-all spec.** Logic shared across the app is tested at the mirrored path of the file that owns it — never in a "global" / "misc" / "utils" spec.
@@ -185,7 +187,11 @@ src/app/shared/widgets/pager.py                              → test/shared/wid
   screens (`routes.py`). Screens that need a session pass `guard.py` first; an unauthenticated
   user lands on sign-in.
 - **Single instance:** a second launch hands its arguments (including a deep-link URL) to the
-  running instance through `QLocalServer` / `QLocalSocket`, raises its window and exits.
+  running instance through `QLocalServer` / `QLocalSocket`, raises its window and exits. The
+  server name is per user (`<app-id>-<user name>`); start-up connects first, and if nothing
+  answers it calls `QLocalServer.removeServer(name)` (a crash leaves a stale socket file on
+  Linux / macOS) and then listens with `QLocalServer.SocketOption.UserAccessOption`. What a
+  second launch sends is untrusted input: size-limited, parsed and validated before use.
 - **Deep links** use a custom URL scheme. Registration with the OS is per-platform and lives in
   `packaging/` (Windows: registry keys written by the installer; macOS: `CFBundleURLTypes` in
   the bundle's `Info.plist`, delivered as a `QFileOpenEvent`; Linux: a `.desktop` file with
@@ -200,7 +206,11 @@ src/app/shared/widgets/pager.py                              → test/shared/wid
   files, SQLite or logs. The access token stays in memory.
 - **Config:** `core/config/settings.py` (`pydantic-settings`). Dev reads env / `.env`
   (gitignored; `.env.example` committed); a release reads bundled defaults from
-  `resources/config/`. The API base URL is never hardcoded. No secret is ever bundled.
+  `resources/config/`. In a frozen build (`getattr(sys, "frozen", False)`) or with
+  `APP_ENV=production`, `env_file` is `None`, the base URL comes only from `resources/config/`
+  and validation rejects any URL that is not `https://`. In dev `.env` is resolved from the
+  project root, never from the current working directory. The API base URL is never
+  hardcoded. No secret is ever bundled.
 - **Response envelope** the app consumes (from the backend, see
   `context/api-context.md`):
   - success: `{ success: true, data, meta? }`
@@ -223,7 +233,9 @@ src/app/shared/widgets/pager.py                              → test/shared/wid
 Locked decisions agents must not re-litigate.
 
 - **PySide6 over PyQt6** — LGPL licence: the app can ship closed-source without a commercial
-  Qt-binding licence.
+  Qt-binding licence. This holds only for the LGPL Qt modules: Qt Charts, Qt Graphs and Qt Data
+  Visualization are GPLv3 / commercial, so importing one of them changes the licence terms of
+  the whole app — a developer decision (Stack → Charts), never an agent's.
 - **Qt Widgets, not QML** — one language, one toolchain, native desktop controls. Moving a
   screen to QML is a developer decision.
 - **MVVM with one-way layering** (`views` → `viewmodels` → `services` → `repositories`) —

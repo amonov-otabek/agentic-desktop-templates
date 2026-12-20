@@ -45,7 +45,9 @@ copy/branching keys off `error.code`, not the message text (messages are i18n).
   (Electron `safeStorage` / OS keychain, accessed through the preload bridge), **not**
   in plain `localStorage`/`sessionStorage`. The access token may live in memory.
 - **Refresh handling:** the API client intercepts `401` (expired access token),
-  refreshes once, and retries; a failed refresh clears auth and routes to login.
+  refreshes once — single-flight: parallel `401`s await the same refresh promise — and
+  retries once; a failed refresh clears auth and routes to login. A `403` never ends the
+  session.
 - **Authorization:** the backend enforces roles/permissions. The renderer hides or
   disables UI by role for UX only — it never relies on the client for enforcement.
 

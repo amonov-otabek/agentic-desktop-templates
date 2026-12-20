@@ -212,8 +212,8 @@ changed since you read it, re-read and re-apply.
    `setup`, `helpers`, `e2e/`), every other spec at its mirrored source path — none
    beside source files or inside module/feature folders. 0 collected tests = fail
 5. Capabilities: each `[x]` is proven by code + a test or command
-6. Standards: placement per `context/architecture.md`; file names per `context/ui-rules.md` → File naming; tokens-only UI; validated,
-   enveloped, auth-guarded APIs; no unlinked TODO/FIXME; no code nobody asked for (unused options, wrappers,
+6. Standards: placement per `context/architecture.md`; file names per `context/ui-rules.md` → File naming; tokens-only UI; validated inputs,
+   typed envelope parsing in repositories, guarded screens, GUI thread never blocked; no unlinked TODO/FIXME; no code nobody asked for (unused options, wrappers,
    speculative abstractions, a new dependency for a few lines — `project-standards.md` → Write
    the smallest complete change);
    duplicated operational mechanics (the same external call, SDK usage or data transformation

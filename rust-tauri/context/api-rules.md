@@ -64,4 +64,5 @@ feature adds local storage or the developer asks for backend work.
 - Put business logic in route handlers or DB queries in UI code.
 - Log request bodies that may contain credentials or personal data.
 - Add an endpoint without registering it in `context/api-context.md`.
-- Add a command without listing it in `build.rs` and `capabilities/main.json`.
+- Add a command without listing it in `build.rs` and, as `allow-<command-name-with-hyphens>`
+  (`auth_sign_in` → `allow-auth-sign-in`), in `capabilities/main.json`.

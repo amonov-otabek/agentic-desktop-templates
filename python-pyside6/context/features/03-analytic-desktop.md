@@ -21,7 +21,7 @@ threads from the backend analytic API via the typed client.
 - [ ] The `analytics` screen opens behind the auth gate (unauthenticated → `sign_in`) and is
       role-gated via the role check (the dashboard endpoint is `admin`-only on the backend).
 - [ ] Stat cards render headline metrics from `GET /analytics/dashboard`.
-- [ ] The events chart (Qt Charts) renders a time series using only the chart tokens
+- [ ] The events chart (chart library per `context/architecture.md` → Stack → Charts) renders a time series using only the chart tokens
       (`chart[0…4]` through the theme) — no hardcoded colors — and follows a theme switch.
 - [ ] The event list is a `QTableView` over a `QAbstractTableModel`, paginates via
       `?page&limit` and reads counts from `meta` (`total/page/limit`); the pager reflects
@@ -49,7 +49,7 @@ client (Bearer in memory).
 
 - `features/analytic/views/{stat_cards,events_chart,event_list}.py`.
 - `shared/widgets/*` (card, table view styling, loading / empty / error placeholders, badge,
-  pager); `core/navigation/guard.py` (gating); the main shell; `PySide6.QtCharts`; icons from
+  pager); `core/navigation/guard.py` (gating); the main shell; the chart library decided at `/setup`; icons from
   the chosen set.
 
 ## Notes
@@ -59,7 +59,9 @@ client (Bearer in memory).
 - **Analytics screen** (`features/analytic/views/analytics_view.py`, screen `analytics` in the
   main shell) — composes the summary + chart + event list and binds them to the viewmodel.
 - **Summary stat cards** (`views/stat_cards.py`) — headline counts from the dashboard summary.
-- **Events chart** (`views/events_chart.py`) — `QChartView` time series using the chart
+- **Events chart** (`views/events_chart.py`) — a time-series chart widget built with the
+  library decided at `/setup` (Stack → Charts is TBD: Qt Charts is GPLv3 / commercial, so this
+  capability is blocked until the developer answers the Open question), using the chart
   token ramp, colours taken from the theme; receives its series from the viewmodel.
 - **Event list** (`views/event_list.py`) — paginated table of analytics events
   (`?page&limit`) using `EventsTableModel` + the shared pager.

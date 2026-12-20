@@ -21,11 +21,11 @@ intercepted backend responses), and automated a11y assertions — all wired to p
 `[x]` = available in this app (checked by `/review`). `[ ]` = not available yet.
 
 - [ ] Test layout matches `context/architecture.md` → Test structure: every spec sits at its mirrored path with the stack suffix; nothing test-related lives under the source root; runner config (globs, setup file, e2e dir, coverage root) points at the test folder.
-- [ ] Vitest, React Testing Library, Playwright-for-Electron, and axe are installed and
-      configured; `test` / `test:watch` / `test:coverage` / `test:e2e` / `test:e2e:ui` scripts
+- [ ] On top of the FEAT-01 runner (Vitest + React Testing Library), Playwright-for-Electron,
+      axe and `@vitest/coverage-v8` are installed and configured; `test` / `test:watch` / `test:coverage` / `test:e2e` / `test:e2e:ui` scripts
       run.
 - [ ] `renderWithProviders` (i18n + Query + router + stubbed `window.api`) and
-      `test/setup.ts` exist and are used by component tests.
+      `test/setup.ts` (both from FEAT-01) are used by every component test.
 - [ ] `shared/libs/api.ts` is unit-tested (envelope, `ApiError`, 204, `meta`, 401-refresh) and
       the auth service is tested against a mocked token bridge (no real `safeStorage`).
 - [ ] The preload bridge contract test asserts the exposed `api` shape matches `index.d.ts`
@@ -63,6 +63,10 @@ All tests in this feature follow `context/architecture.md` → **Test structure*
 
 #### Tooling & config to install
 
+FEAT-01 already wired Vitest and the fixed root files (`setup`, `helpers`, `main`, `app`). The
+items below that exist are verified and extended here — not created a second time; new in this
+feature: coverage, Playwright, axe and the e2e folder.
+
 - `vitest` (`jsdom` env for renderer; `node` env for main/preload unit tests) +
   `@vitest/coverage-v8`.
 - `@testing-library/react`, `@testing-library/user-event`, `@testing-library/jest-dom`.
@@ -84,7 +88,7 @@ All tests in this feature follow `context/architecture.md` → **Test structure*
 
 #### API & IPC mocking
 
-- Component tests mock the feature query hooks (`vi.mock("../queries/*.queries")`) and the
+- Component tests mock the feature query hooks (`vi.mock("@/features/<name>/queries/<name>Queries")`) and the
   toast hook, asserting on rendered envelope-shaped data and on `ApiError.fields` without a
   live backend.
 - `shared/libs/api.ts` is unit-tested directly against a mocked `fetch` (envelope unwrap,
@@ -99,16 +103,16 @@ All tests in this feature follow `context/architecture.md` → **Test structure*
 
 #### Unit / component tests (Vitest)
 
-- `shared/libs/api.spec.ts` — envelope unwrap, typed `ApiError`, 204, pagination `meta`,
-  401 → refresh → retry.
-- `identity/services/auth.service.spec.ts` — token persist/clear via mocked bridge, refresh
+- `test/renderer/src/shared/libs/api.spec.ts` — envelope unwrap, typed `ApiError`, 204,
+  pagination `meta`, 401 → refresh → retry, two parallel 401s → one refresh, 403 keeps the session.
+- `identity/services/authService.spec.ts` — token persist/clear via mocked bridge, refresh
   rotation, pending-2FA.
-- `preload/bridge.spec.ts` — exposed `api` surface matches the declared types + channel names.
-- Zod validators: `identity/validators/auth.validator.spec.ts`,
-  `message/validators/message.validator.spec.ts`,
-  `payment/validators/payment.validator.spec.ts`.
+- `test/preload/index.spec.ts` — exposed `api` surface matches the declared types + channel names.
+- Zod validators: `identity/validators/authValidator.spec.ts`,
+  `message/validators/messageValidator.spec.ts`,
+  `payment/validators/paymentValidator.spec.ts`.
 - One+ representative component per feature domain (identity sign-in/sign-up forms; analytic
-  stat-cards; audit alert-table resolve; payment payment-list refund; notification list
+  StatCards; audit AlertTable resolve; payment PaymentList refund; notification list
   mark-read; message compose/list) against mocked hooks/client.
 
 #### E2E (Playwright-for-Electron)

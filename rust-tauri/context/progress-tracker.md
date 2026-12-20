@@ -19,7 +19,7 @@ Statuses: `todo` · `in-progress` · `done` (derived from the capability checkbo
 
 | Feature | Title | Status | Capabilities ([x]/total) | Open bugs | Updated |
 | ------- | ----- | ------ | ------------------------ | --------- | ------- |
-| FEAT-01 | Desktop Shell & Scaffold | todo | 0/12 | 0 | 2026-12-05 |
+| FEAT-01 | Desktop Shell & Scaffold | todo | 0/13 | 0 | 2026-12-05 |
 | FEAT-02 | Identity & Auth (Desktop) | todo | 0/11 | 0 | 2026-12-05 |
 | FEAT-03 | Analytics Dashboard (Desktop) | todo | 0/8 | 0 | 2026-12-05 |
 | FEAT-04 | Audit Log & Alerts (Desktop) | todo | 0/8 | 0 | 2026-12-05 |
@@ -43,3 +43,14 @@ scope change), with the gates that ran.
 ## Open questions
 
 Questions waiting for the developer, with the options and the recommendation.
+
+- **UI primitives library** (blocks dialog / tabs / select / OTP input / toast in FEAT-01, FEAT-02):
+  hand-written on native elements · a headless library (Radix UI / Base UI / React Aria).
+  Recommendation: the smallest headless library that injects no `<style>` at run time. Answer
+  goes into `context/architecture.md` → Stack.
+- **Chart library** (blocks the `Chart` primitive, FEAT-03): hand-written SVG component ·
+  Recharts / visx. Recommendation: hand-written SVG while charts stay simple time series.
+- **Production style CSP**: keep `style-src 'self'` and use only libraries that need no injected
+  styles · allow `'unsafe-inline'` for styles. Recommendation: keep `style-src 'self'`.
+- **Single instance** (FEAT-01 / FEAT-02): add `tauri-plugin-single-instance` · allow several
+  instances with re-read-and-retry on a failed refresh. Recommendation: the plugin.

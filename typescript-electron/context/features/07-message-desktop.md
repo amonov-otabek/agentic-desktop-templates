@@ -25,8 +25,8 @@ against the backend message API via the typed client.
 - [ ] The message list paginates and filters by `status` (counts from `meta`) and renders
       channel + delivery-status badges.
 - [ ] Loading, error, and empty states render on the form and list.
-- [ ] All HTTP flows through `api/message.api` + `queries/message.queries`; responses typed via
-      `types/message.types`; no `fetch` in components.
+- [ ] All HTTP flows through `api/messageApi` + `queries/messageQueries`; responses typed via
+      `types/messageTypes`; no `fetch` in components.
 - [ ] All labels localized (en/ru/uz).
 - [ ] Tokens-only styling, a11y, secure IPC (contextIsolation on / nodeIntegration off), lint,
       typecheck, build, and tests pass.
@@ -44,25 +44,25 @@ the client.
 
 ### UI / components used
 
-- `features/message/components/{message-compose-form,message-list}`.
-- `shared/components/ui/*` (`card`, `table`, `input`, `textarea`, `field`, `select`,
-  `button`, `badge`, `skeleton`, `empty`, `toaster`); widgets `pager`;
+- `features/message/components/{MessageComposeForm,MessageList}`.
+- `shared/components/ui/*` (`Card`, `Table`, `Input`, `Textarea`, `Field`, `Select`,
+  `Button`, `Badge`, `Skeleton`, `Empty`, `Toaster`); widgets `Pager`;
   `shared/hooks/usePagination`; `DashboardLayout`; `lucide-react` icons.
 
 ## Notes
 
 ### Scope
 
-- **Messages page** (`features/message/pages/messages-page`, route `/messages` under
+- **Messages page** (`features/message/pages/MessagesPage`, route `/messages` under
   `DashboardLayout`) — orchestrates the compose form + message list; owns data fetching.
-- **Compose form** (`components/message-compose-form`) — Zod-validated
-  (`validators/message.validator`): channel (`email` | `sms`), recipient, subject/body;
+- **Compose form** (`components/MessageComposeForm`) — Zod-validated
+  (`validators/messageValidator`): channel (`email` | `sms`), recipient, subject/body;
   create mutation enqueues an async delivery job server-side.
-- **Message list** (`components/message-list`) — paginated, filterable by `status`; shows
+- **Message list** (`components/MessageList`) — paginated, filterable by `status`; shows
   channel, recipient, and delivery status (queued/sent/failed) badges.
-- **Queries** (`queries/message.queries`) — `useMessages` (paginated), `useMessage` (detail),
-  `useCreateMessage` (invalidates the list). Typed via `types/message.types` (`Message`,
-  `CreateMessageDto`, `MessageListQuery`); fetched via `api/message.api`.
+- **Queries** (`queries/messageQueries`) — `useMessages` (paginated), `useMessage` (detail),
+  `useCreateMessage` (invalidates the list). Typed via `types/messageTypes` (`Message`,
+  `CreateMessageDto`, `MessageListQuery`); fetched via `api/messageApi`.
 - Loading / error / empty / success states; status badges via existing semantic tokens.
 - Out of scope: live status streaming, provider/template configuration (server-side),
   threaded conversations.

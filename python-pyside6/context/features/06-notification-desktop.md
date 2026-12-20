@@ -72,9 +72,13 @@ attached by the client. Native-notification display is a local Qt call, not an H
   starts a worker — never a blocking loop; the interval is a config value.
 - **Preferences form** (`views/preferences_form.py`) — channel/category toggles; loads
   current preferences and persists via PUT (optimistic where safe).
-- **Native notifications (optional, if scoped)** — `services/native_notifier.py` owns one
+- **Native notifications (optional, if scoped)** — `shared/widgets/tray_notifier.py`
+  (`TrayNotifier`, a GUI-thread `QObject` created by the main window — not a service: services
+  are plain Python without Qt widgets and run on workers) owns one
   `QSystemTrayIcon` (created on the GUI thread, icon from `resources/icons/`, a small context
-  menu: open, quit). When an unseen notification arrives it calls `showMessage(title, body)`;
+  menu: open, quit). The notifications viewmodel emits `notify_requested(title, body)` when an
+  unseen notification arrives; the main window connects it to the notifier, which calls
+  `showMessage(title, body)`;
   `messageClicked` raises the main window and navigates to `notifications`. Guarded by
   `QSystemTrayIcon.isSystemTrayAvailable()` and `supportsMessages()`; falls back silently.
   The HTTP feed remains the source of truth; native banners are a presentation layer only.

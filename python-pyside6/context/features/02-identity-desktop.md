@@ -94,7 +94,9 @@ Secure token persistence is local via the token store, not an HTTP endpoint.
   memory (`core/network/auth_session.py`); refresh token persisted via the FEAT-01 token store
   (`keyring`); `load_session()` hydrates on startup on a worker by reading the stored refresh
   token and minting an access token; silent refresh-rotation; forced sign-out (clear stored
-  token + navigate to `sign_in`) on `401/403`; pending-2FA token kept in memory only.
+  token, then `session_expired` → the main window navigates to `sign_in`) only when the refresh
+  fails — a `403` is a typed `ApiError` shown in place, never a sign-out; pending-2FA token
+  kept in memory only.
 - **Client auth state** — the auth session holds `user` and `status` and emits
   `session_changed`; `load_me()` fills it after sign-in and on startup; the auth gate reads
   `is_authenticated`.

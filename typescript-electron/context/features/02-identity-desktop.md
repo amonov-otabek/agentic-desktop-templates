@@ -63,12 +63,12 @@ Secure token persistence is local via the preload bridge, not an HTTP endpoint.
 
 ### UI / components used
 
-- `features/identity/components/*`: `sign-in-form`, `sign-up-form`, `two-factor-form`,
-  `forgot-password-form`, `reset-password-form`, `verify-email-view`, `auth-banner`,
-  `profile-form`, `password-form`, `two-factor-card`, `sessions-table`, `users-table`,
-  `roles-table`.
-- `shared/components/ui/*` primitives (button, card, input, field, label, tabs, table,
-  dialog, alert-dialog, badge, input-otp, pagination, toaster), `shared/hooks`
+- `features/identity/components/*`: `SignInForm`, `SignUpForm`, `TwoFactorForm`,
+  `ForgotPasswordForm`, `ResetPasswordForm`, `VerifyEmailView`, `AuthBanner`,
+  `ProfileForm`, `PasswordForm`, `TwoFactorCard`, `SessionsTable`, `UsersTable`,
+  `RolesTable`.
+- `shared/components/ui/*` primitives (Button, Card, Input, Field, Label, Tabs, Table,
+  Dialog, AlertDialog, Badge, InputOtp, Pagination, Toaster), `shared/hooks`
   (`usePermission`, `usePagination`, `useToast`), `AuthLayout` / `DashboardLayout`,
   `lucide-react` icons.
 
@@ -77,29 +77,35 @@ Secure token persistence is local via the preload bridge, not an HTTP endpoint.
 ### Scope
 
 - **Auth pages** (`AuthLayout` group, `features/identity/pages/*`):
-  - `sign-in-page` — identifier (email/phone) + password, `remember_me`, `trust_device`;
+  - `SignInPage` — identifier (email/phone) + password, `remember_me`, `trust_device`;
     on `requires_two_fa` stash the pending token and route to `/two-factor`.
-  - `sign-up-page` — email/phone + password + names, terms/privacy acceptance.
-  - `verify-email-page` — consume an email-link token (`/auth/verify-email-link`).
-  - `forgot-password-page` — request a reset email.
-  - `reset-password-page` — submit token + new password.
-  - `two-factor-page` — complete the 2FA challenge with the pending token.
-- **Settings page** (`features/identity/pages/settings-page`, `/settings` under
+  - `SignUpPage` — email/phone + password + names, terms/privacy acceptance.
+  - `VerifyEmailPage` — consume an email-link token (`/auth/verify-email-link`).
+  - `ForgotPasswordPage` — request a reset email.
+  - `ResetPasswordPage` — submit token + new password.
+  - `TwoFactorPage` — complete the 2FA challenge with the pending token.
+- **Settings page** (`features/identity/pages/SettingsPage`, `/settings` under
   `DashboardLayout`) — profile edit, password change, 2FA setup/enable/disable, active-session
   list + revoke / revoke-all.
-- **Admin users page** (`features/identity/pages/users-page`, `/users`) — paginated user
+- **Admin users page** (`features/identity/pages/UsersPage`, `/users`) — paginated user
   list, detail, toggle-active, role assignment, delete; roles list. Gated by role via
   `shared/hooks/usePermission`.
-- **Session / token handling** (`services/auth.service.ts`) — access token in renderer
+- **Session / token handling** (`services/authService.ts`) — access token in renderer
   memory; refresh token persisted via the FEAT-01 preload bridge (`window.api.token.*` →
   main `safeStorage`); `loadSession()` hydrates on startup by reading the stored refresh
-  token and minting an access token; silent refresh-rotation; forced sign-out (clear stored
-  token + redirect `/sign-in`) on `401/403`; pending-2FA token kept in renderer memory only.
-- **Client auth state** (`store/auth.store.ts`, Zustand) — `user`, `status`, `setUser`,
-  `clear`; `useMe` hydrates the store on load; the route guard reads `isAuthenticated()`.
-- **Validators** (`validators/auth.validator.ts`, Zod) — sign-in/up, forgot/reset, 2FA,
+  token and minting an access token; silent single-flight refresh-rotation; forced sign-out (clear stored
+  token + redirect `/sign-in`) only when the refresh fails — a `403` is a typed `ApiError`
+  shown in place, never a sign-out; pending-2FA token kept in renderer memory only. If the
+  developer chose "several instances" (Single instance — TBD), a failed refresh re-reads the
+  stored token and retries once before clearing.
+- **Client auth state** (`store/authStore.ts`, Zustand) — `user`, `status`, `setUser`,
+  `clear`; `status` is `restoring | authenticated | anonymous` and starts as `restoring`;
+  `useMe` hydrates the store on load through `loadSession()` and settles the status; the route
+  guards wait for a settled status before any redirect (a cold start with a valid session
+  never flashes `/sign-in` and keeps the requested hash route).
+- **Validators** (`validators/authValidator.ts`, Zod) — sign-in/up, forgot/reset, 2FA,
   profile, change-password; server field errors (`error.fields`) map onto inputs.
-- **Queries** (`queries/{auth,settings,admin}.queries.ts`) — `useMe`, `useSignIn`,
+- **Queries** (`queries/{auth,settings,admin}Queries.ts`) — `useMe`, `useSignIn`,
   `useSignUp`, `useSignOut`, `useVerifyTwoFactor`, `useForgotPassword`, `useResetPassword`,
   `useVerifyEmail`, profile/password/2FA/session hooks, admin user hooks; mutations
   invalidate the relevant query keys.

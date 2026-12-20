@@ -55,6 +55,8 @@ launch`). `kit_check.py --debt` lists them all.
 - `cargo clippy -- -D warnings` clean; `#![deny(unsafe_code)]` in `lib.rs`. Any `#[allow(...)]`
   carries a comment saying why.
 - No `unwrap()` / `expect()` / `panic!` outside `main.rs` and tests — propagate with `?`.
+  `run()` in `lib.rs` returns `tauri::Result<()>` (no `.expect(...)` on the builder there);
+  `main.rs` handles the error.
 - Errors: one `AppError` enum (`thiserror`) with an `ErrorCode`; it implements `Serialize`
   as `{ code, message, fields? }`. Every command returns `Result<T, AppError>`.
 - DTOs are `serde` structs with `#[serde(rename_all = "camelCase")]` towards the UI; backend
@@ -62,8 +64,10 @@ launch`). `kit_check.py --debt` lists them all.
 - Ownership over cloning: borrow (`&str`, `&[T]`) in function signatures; clone `Arc` handles,
   not data.
 - Async: commands that do I/O are `async fn`. Never block the runtime — `keyring` calls and
-  CPU-heavy work go through `tauri::async_runtime::spawn_blocking`. Never hold a lock across
-  an `.await` on the network.
+  CPU-heavy work go through `tauri::async_runtime::spawn_blocking`. Never hold a `std::sync`
+  lock across an `.await`. The one exception is the token refresh: it is single-flight under a
+  `tokio::sync::Mutex` held across the refresh call; a waiter re-checks the access token after
+  it gets the lock and skips the refresh when another request already replaced it.
 - Commands that take `AppHandle` / `WebviewWindow` are generic over `R: tauri::Runtime`, so
   specs can drive them on the mock runtime.
 - Logs go through `tracing` macros with fields — no `println!` / `dbg!`.
@@ -85,8 +89,8 @@ launch`). `kit_check.py --debt` lists them all.
   `shared/ipc/<group>.ts`. No generic "run anything" command (no pass-through of URLs,
   paths, shell commands or SQL).
 - Adding a command = four places in one change: `commands/<group>.rs`, `invoke_handler` in
-  `lib.rs`, `AppManifest::commands` in `build.rs`, `allow-<command-name>` in
-  `capabilities/main.json` — plus the `shared/ipc` function.
+  `lib.rs`, `AppManifest::commands` in `build.rs`, `allow-<command-name-with-hyphens>` in
+  `capabilities/main.json` (`auth_sign_in` → `allow-auth-sign-in`) — plus the `shared/ipc` function.
 - Validate every command argument in the service before acting on it — treat the webview
   as untrusted.
 - Prefer commands (request/response). Use a core → UI event only when the core must speak
@@ -147,14 +151,14 @@ launch`). `kit_check.py --debt` lists them all.
   source file, never inside a module/feature folder, no inline `#[cfg(test)]`. `setup` keeps the
   suite self-contained: tests run on a clean checkout with no developer `.env`, no OS keychain
   and no network.
-- No test runner is wired yet. When a capability needs tests, add Vitest +
-  React Testing Library for the UI (IPC mocked with `mockIPC` from `@tauri-apps/api/mocks`)
-  and the `spec` target for the core (`tauri` `test` feature); note new dependencies in the
-  build report.
+- FEAT-01 wires both runners: Vitest + React Testing Library for the UI (IPC mocked with
+  `mockIPC` from `@tauri-apps/api/mocks`) and the `spec` target for the core (`tauri` `test`
+  feature), with the fixed root files of each test root. FEAT-08 adds e2e, axe and coverage.
+  Note new test dependencies in the build report.
 - Core specs never touch the real credential store or the real backend: an in-memory
   `TokenStore` and a local stub server stand in.
-- New behavior ships with a happy-path test plus at least one edge/error case once a
-  runner exists; pre-existing tests stay green.
+- New behavior ships with a happy-path test plus at least one edge/error case;
+  pre-existing tests stay green.
 
 ## Comments, TODOs, dependencies
 

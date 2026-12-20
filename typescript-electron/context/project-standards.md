@@ -1,6 +1,6 @@
 # Project Standards
 
-Implementation rules for all code. Derived from the `desktop/electron` template.
+Implementation rules for all code. Derived from the `typescript-electron` template.
 Electron + React desktop project. Treat as locked.
 
 ## Engineering mindset
@@ -119,10 +119,11 @@ launch`). `kit_check.py --debt` lists them all.
   mirrors its source file — see `context/architecture.md` → **Test structure**. Never beside a
   source file, never inside a module/feature folder. `setup` keeps the suite
   self-contained: tests run on a clean checkout with no developer `.env`.
-- No test runner is wired yet. When a capability needs tests, add Vitest +
-  React Testing Library for the renderer; note the new dependency in the build report.
-- New behavior ships with a happy-path test plus at least one edge/error case once a
-  runner exists; pre-existing tests stay green.
+- FEAT-01 wires Vitest + React Testing Library (node project for main/preload, jsdom project
+  for the renderer) with the fixed root test files; FEAT-08 adds e2e, axe and coverage. Note
+  new test dependencies in the build report.
+- New behavior ships with a happy-path test plus at least one edge/error case;
+  pre-existing tests stay green.
 
 ## Comments, TODOs, dependencies
 

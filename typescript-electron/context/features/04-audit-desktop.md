@@ -25,8 +25,8 @@ all through TanStack Query against the backend audit API via the typed client.
 - [ ] Resolving an alert calls `PATCH /audit/alerts/:id/resolve`, invalidates the alerts
       query, and surfaces success/error via toast.
 - [ ] Loading (skeleton), error, and empty states render on both tables.
-- [ ] All HTTP flows through `api/audit.api` + `queries/audit.queries`; responses typed via
-      `types/audit.types`; no `fetch` in components.
+- [ ] All HTTP flows through `api/auditApi` + `queries/auditQueries`; responses typed via
+      `types/auditTypes`; no `fetch` in components.
 - [ ] All labels localized (en/ru/uz).
 - [ ] Tokens-only styling, a11y, secure IPC (contextIsolation on / nodeIntegration off), lint,
       typecheck, build, and tests pass.
@@ -44,24 +44,24 @@ the client.
 
 ### UI / components used
 
-- `features/audit/components/{audit-log-table,alert-table}`.
-- `shared/components/ui/*` (`table`, `card`, `tabs`, `badge`, `select`, `button`,
-  `skeleton`, `empty`, `toaster`); widgets `pager`; `shared/hooks/usePagination`;
+- `features/audit/components/{AuditLogTable,AlertTable}`.
+- `shared/components/ui/*` (`Table`, `Card`, `Tabs`, `Badge`, `Select`, `Button`,
+  `Skeleton`, `Empty`, `Toaster`); widgets `Pager`; `shared/hooks/usePagination`;
   `shared/hooks/usePermission` (gating); `DashboardLayout`; `lucide-react` icons.
 
 ## Notes
 
 ### Scope
 
-- **Audit page** (`features/audit/pages/audit-page`, route `/audit` under `DashboardLayout`)
+- **Audit page** (`features/audit/pages/AuditPage`, route `/audit` under `DashboardLayout`)
   — orchestrates the log table and the alerts panel (e.g. via tabs); owns data fetching.
-- **Audit-log table** (`components/audit-log-table`) — paginated log with filters
+- **Audit-log table** (`components/AuditLogTable`) — paginated log with filters
   (`userId`, `action`, `entity`); columns for actor, action, entity, timestamp.
-- **Alert table** (`components/alert-table`) — paginated security alerts with `severity` +
+- **Alert table** (`components/AlertTable`) — paginated security alerts with `severity` +
   `resolved` filters and a per-row Resolve action.
-- **Queries** (`queries/audit.queries`) — `useAuditLogs`, `useAlerts`, `useResolveAlert`
-  (mutation invalidates the alerts list); typed via `types/audit.types` (`AuditLog`,
-  `SecurityAlert`, `AuditListQuery`, `AlertListQuery`); fetched via `api/audit.api`.
+- **Queries** (`queries/auditQueries`) — `useAuditLogs`, `useAlerts`, `useResolveAlert`
+  (mutation invalidates the alerts list); typed via `types/auditTypes` (`AuditLog`,
+  `SecurityAlert`, `AuditListQuery`, `AlertListQuery`); fetched via `api/auditApi`.
 - Loading / error / empty states on both tables; resolve gives toast feedback.
 - Out of scope: writing audit entries (server-side), CSV export, alert-rule configuration.
 
